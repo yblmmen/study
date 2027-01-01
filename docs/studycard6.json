@@ -1,6 +1,7 @@
 {
   "format": "studycard6",
   "topics": [
-    "OS-001"
+    "OS-001",
+    "DB-001"
   ]
 }

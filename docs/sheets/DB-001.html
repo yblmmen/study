@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>병행 제어(2PL, MVCC, OCC)</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#0D9488,#14B8A6);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #0F172A; color: #FFFFFF; }
+  .b-cat { background: #EFF6FF; color: #0D9488; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #7C3AED; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0D9488;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #475569;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #0D9488;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #0D9488;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #0D9488; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0D9488;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #0D9488;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #0D9488;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">DB</span><span class="badge b-cat">DB · 데이터베이스</span></div><div class="badge-group"><span class="badge b-imp">중요도: 핵심</span><span class="badge b-diff">난이도: 상</span></div></div><h1 class="hero-title">병행 제어(2PL, MVCC, OCC)</h1><div class="hero-eng">Concurrency Control (2PL, MVCC, OCC)</div><div class="hero-sub">병행 제어의 원리와 직렬 가능성 확보 전략</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">I. 병행 제어의 개요 및 핵심 정의</h2><div class="tier-sub">동시성 극대화와 데이터 일관성 확보</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">다수의 트랜잭션이 공유 데이터에 동시 접근할 때 잠금·다중 버전·충돌 검증을 통해 연산 순서와 데이터 가시성을 제어하여 요구 격리 수준과 데이터 일관성을 확보하는 기법</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">트랜잭션 교차 실행에 따른 갱신 손실·오손 읽기·반복 불가능 읽기 등 데이터 이상 현상 발생</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">업무 무결성 제약을 충족하는 실행 결과 확보와 동시 처리량 향상 간 균형 유지</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>병행 제어의 이론적 기반</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">직렬 가능성</div><div class="col-text">병행 실행 결과와 특정 직렬 실행 결과의 동등성 확보 및 선행 그래프의 비순환성을 통한 충돌 직렬 가능성 판정</div></div><div class="col-card col-b"><div class="col-label">회복 가능성</div><div class="col-text">선행 트랜잭션의 갱신값을 읽은 후행 트랜잭션의 커밋 순서 제약을 통한 복구 불가능 스케줄 방지</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">II. 병행 제어의 개념 및 핵심 기술요소</h2><div class="tier-sub">잠금 호환성·버전 가시성·충돌 검증의 작동 원리</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>병행 제어 기법별 충돌 처리 전략</div><div class="diag-canvas"><svg viewBox="0 0 980 290" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#2563EB"/></marker><marker id="arrow-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#0D9488"/></marker><marker id="arrow-purple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#7C3AED"/></marker><marker id="arrow-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#64748B"/></marker></defs><rect x="1" y="1" width="978" height="288" rx="14" fill="#F8FAFC" stroke="#CBD5E1"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle"><g font-size="12" font-weight="700" fill="#475569"><text x="100" y="23">접근 주체</text><text x="376" y="23">병행 제어 기법</text><text x="646" y="23">데이터 영역</text><text x="858" y="23">충돌 처리</text></g><path d="M202 32V240M537 32V240M752 32V240" stroke="#E2E8F0" stroke-dasharray="4 4"/><ellipse cx="100" cy="136" rx="86" ry="46" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/><g fill="#475569"><circle cx="88" cy="111" r="4"/><circle cx="100" cy="111" r="4"/><circle cx="112" cy="111" r="4"/></g><text x="100" y="135" font-size="14" font-weight="700" fill="#0F172A">동시 트랜잭션</text><text x="100" y="154" font-size="11" fill="#475569">공유 데이터 접근 요청</text><g fill="none" stroke-width="1.6" stroke-linejoin="round"><path d="M157 101H190V62H258" stroke="#2563EB" marker-end="url(#arrow-blue)"/><path d="M186 136H258" stroke="#0D9488" marker-end="url(#arrow-teal)"/><path d="M157 171H190V210H258" stroke="#7C3AED" marker-end="url(#arrow-purple)"/></g><g font-size="11"><text x="225" y="54" fill="#2563EB">잠금요청</text><text x="225" y="128" fill="#0D9488">버전조회</text><text x="225" y="202" fill="#7C3AED">사적갱신</text></g><rect x="260" y="34" width="232" height="56" rx="10" fill="#EFF6FF" stroke="#93C5FD"/><path d="M278 58V53a6 6 0 0 1 12 0V58" fill="none" stroke="#2563EB" stroke-width="2"/><rect x="275" y="58" width="18" height="14" rx="3" fill="#2563EB"/><text x="376" y="56" font-size="14" font-weight="700" fill="#2563EB">Strict 2PL</text><text x="376" y="76" font-size="12" fill="#0F172A">잠금 요청 시 S/X 호환성 판정</text><rect x="260" y="108" width="232" height="56" rx="10" fill="#ECFDF5" stroke="#6EE7B7"/><g fill="none" stroke="#0D9488" stroke-width="1.5"><path d="M274 129L284 124L294 129L284 134Z"/><path d="M274 135L284 140L294 135M274 141L284 146L294 141"/></g><text x="376" y="130" font-size="14" font-weight="700" fill="#0D9488">MVCC</text><text x="376" y="150" font-size="12" fill="#0F172A">스냅샷 기반 가시 버전 선택</text><path d="M280 182H472L492 210L472 238H280L260 210Z" fill="#F5F3FF" stroke="#C4B5FD"/><path d="M279 210L286 217L297 202" fill="none" stroke="#7C3AED" stroke-width="2"/><text x="376" y="204" font-size="14" font-weight="700" fill="#7C3AED">OCC</text><text x="376" y="224" font-size="12" fill="#0F172A">커밋 전 읽기·쓰기 집합 검증</text><g fill="none" stroke-width="1.6" stroke-linejoin="round"><path d="M492 62H528V105H565" stroke="#2563EB" marker-end="url(#arrow-blue)"/><path d="M492 136H565" stroke="#0D9488" marker-end="url(#arrow-teal)"/><path d="M492 210H528V168H565" stroke="#7C3AED" marker-end="url(#arrow-purple)"/><path d="M492 48H771" stroke="#64748B" stroke-dasharray="5 4" marker-end="url(#arrow-gray)"/><path d="M482 224H771" stroke="#7C3AED" stroke-dasharray="5 4" marker-end="url(#arrow-purple)"/></g><g font-size="11" font-weight="600"><text x="547" y="97" fill="#2563EB">획득</text><text x="528" y="128" fill="#0D9488">조회</text><text x="547" y="183" fill="#7C3AED">성공</text><text x="646" y="41" fill="#475569">비호환</text><text x="646" y="216" fill="#7C3AED">실패</text></g><path d="M567 90V180C567 200 725 200 725 180V90Z" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.4"/><ellipse cx="646" cy="90" rx="79" ry="13" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/><path d="M567 165C567 185 725 185 725 165" fill="none" stroke="#6EE7B7"/><text x="646" y="127" font-size="14" font-weight="700" fill="#0F172A">공유 데이터베이스</text><text x="646" y="147" font-size="12" fill="#475569">조회·갱신 결과 반영</text><rect x="773" y="32" width="170" height="58" rx="10" fill="#FFFBEB" stroke="#FCD34D"/><text x="858" y="55" font-size="14" font-weight="700" fill="#D97706">잠금 대기</text><text x="858" y="75" font-size="11" fill="#475569">비호환 잠금 해제까지 대기</text><rect x="773" y="182" width="170" height="58" rx="10" fill="#FEF2F2" stroke="#FCA5A5"/><text x="858" y="205" font-size="14" font-weight="700" fill="#DC2626">중단·재시도</text><text x="858" y="225" font-size="11" fill="#475569">검증 실패 시 사적 변경 폐기</text><rect x="14" y="250" width="952" height="29" rx="7" fill="#FFFFFF" stroke="#E2E8F0"/><g font-size="12" font-weight="600"><text x="175" y="269" fill="#2563EB">Strict 2PL · 종료까지 배타 잠금 유지</text><text x="490" y="269" fill="#0D9488">MVCC · 구버전 저장 및 회수 비용</text><text x="805" y="269" fill="#7C3AED">OCC · 충돌 시 재수행 비용</text></g><path d="M335 256V273M645 256V273" stroke="#CBD5E1"/></g></svg></div><div class="diag-footnote">2PL의 충돌 직렬 가능성 보장 · MVCC 기반 스냅샷 격리의 쓰기 편향 가능성 · 기법 간 결합 및 DBMS별 격리 수준 검증 필요</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>병행 제어의 4대 핵심 기술요소</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">2PL·Strict 2PL</span></div><div class="grid-item-body">확장 단계의 잠금 획득과 축소 단계의 잠금 해제로 충돌 직렬 가능성 확보 및 Strict 2PL의 종료 시점까지 배타 잠금 유지에 따른 연쇄 복귀 방지</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">S/X 잠금 호환성</span></div><div class="grid-item-body">동일 객체에 대한 공유 잠금 간 동시 접근 허용과 배타 잠금 관련 충돌 시 대기 처리 및 공유 잠금의 동시 승격 요청에 따른 교착상태 위험</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">MVCC 가시성</span></div><div class="grid-item-body">스냅샷과 버전별 트랜잭션 정보를 대조하여 가시 버전 선택 및 읽기·쓰기 간 대기 감소와 장기 트랜잭션에 따른 구버전 회수 지연</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">OCC 검증·재시도</span></div><div class="grid-item-body">읽기 단계의 사적 작업 공간 갱신 후 검증 단계에서 동시 실행 트랜잭션의 읽기·쓰기 집합 간 충돌 판정 및 검증 실패 시 중단·재시도</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계·운영 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">격리 수준 선택</div><div class="col-text">업무별 허용 이상 현상과 무결성 제약에 따른 격리 수준 결정 및 DBMS별 구현 차이 검증</div></div><div class="col-card col-b"><div class="col-label">성능 검증 지표</div><div class="col-text">잠금 대기 시간·교착상태 발생률·버전 보존량·검증 실패율 측정을 통한 병목 원인 식별</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">III. 암기 두음 및 기법별 실무 비교</h2><div class="tier-sub">충돌 처리 전략과 워크로드별 적용 기준</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">확 · 축 · 스 · 검</div><div class="mem-note">확장 단계의 잠금 획득 → 축소 단계의 잠금 해제 → 스냅샷 기반 가시 버전 선택 → 검증 단계의 충돌 판정과 재시도</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>2PL·MVCC·OCC 핵심 특성 비교</div><table class="cmp-table"><thead><tr><th>비교 기준</th><th>Strict 2PL</th><th>MVCC</th><th>OCC</th></tr></thead><tbody><tr class=""><td class="col-key">병행 제어 원리</td><td class="">종료까지 배타 잠금 유지</td><td class="">다중 버전 기반 가시성 제어</td><td class="">사적 갱신 후 충돌 검증</td></tr><tr class="striped"><td class="col-key">충돌 처리 시점</td><td class="">잠금 요청 시 호환성 판정</td><td class="">버전 조회 및 갱신 시 충돌 판정</td><td class="">커밋 전 검증 단계의 충돌 판정</td></tr><tr class=""><td class="col-key">주요 운영 부담</td><td class="">잠금 대기 및 교착상태</td><td class="">구버전 저장 및 정리 비용</td><td class="">검증 실패에 따른 재수행 비용</td></tr><tr class="striped"><td class="col-key">적합한 업무 특성</td><td class="">갱신 충돌이 잦은 단기 거래</td><td class="">일관된 조회가 많은 혼합 업무</td><td class="">충돌 빈도가 낮은 독립적 갱신</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>실무 적용 및 운영 리스크</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">계좌 이체·재고 차감 등 동시 갱신 시나리오에서 격리 수준별 갱신 손실과 무결성 위반 여부 검증 및 처리량·응답시간 비교</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">스냅샷 격리에서 서로 다른 행의 갱신에 따른 쓰기 편향 발생 가능성 고려 및 직렬 가능 격리 수준 적용과 충돌 재시도 정책 수립</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>핵심 구분 · 2PL의 잠금 순서 제약 / MVCC의 버전 가시성 제어 / OCC의 사후 충돌 검증 · 기법 간 결합 가능성과 격리 수준별 보장 범위 구별</span><span class="footer-right">TECH NOTE 002</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>

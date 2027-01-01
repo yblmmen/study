@@ -1,0 +1,336 @@
+{
+  "schema_version": "4.2",
+  "topic": "병행 제어(2PL, MVCC, OCC)",
+  "domain_code": "DB",
+  "domain_name": "데이터베이스",
+  "category": "DB · 데이터베이스",
+  "english_title": "Concurrency Control (2PL, MVCC, OCC)",
+  "subtitle": "병행 제어의 원리와 직렬 가능성 확보 전략",
+  "importance": "핵심",
+  "difficulty": "상",
+  "note_id": "002",
+  "sections": [
+    {
+      "title": "I. 병행 제어의 개요 및 핵심 정의",
+      "subtitle": "동시성 극대화와 데이터 일관성 확보",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "다수의 트랜잭션이 공유 데이터에 동시 접근할 때 잠금·다중 버전·충돌 검증을 통해 연산 순서와 데이터 가시성을 제어하여 요구 격리 수준과 데이터 일관성을 확보하는 기법",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "트랜잭션 교차 실행에 따른 갱신 손실·오손 읽기·반복 불가능 읽기 등 데이터 이상 현상 발생"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "업무 무결성 제약을 충족하는 실행 결과 확보와 동시 처리량 향상 간 균형 유지"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "병행 제어의 이론적 기반",
+          "items": [
+            {
+              "label": "직렬 가능성",
+              "text": "병행 실행 결과와 특정 직렬 실행 결과의 동등성 확보 및 선행 그래프의 비순환성을 통한 충돌 직렬 가능성 판정"
+            },
+            {
+              "label": "회복 가능성",
+              "text": "선행 트랜잭션의 갱신값을 읽은 후행 트랜잭션의 커밋 순서 제약을 통한 복구 불가능 스케줄 방지"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "II. 병행 제어의 개념 및 핵심 기술요소",
+      "subtitle": "잠금 호환성·버전 가시성·충돌 검증의 작동 원리",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "병행 제어 기법별 충돌 처리 전략",
+          "panels": [
+            {
+              "title": "2PL·MVCC·OCC의 동작 원리와 충돌 처리 시점",
+              "kind": "flow",
+              "diagram_type": "semantic_stageboard",
+              "nodes": [
+                {
+                  "id": "tx",
+                  "title": "동시 트랜잭션",
+                  "detail": "공유 데이터 읽기·갱신 요청",
+                  "shape": "ellipse",
+                  "tone": "gray",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "접근 주체"
+                },
+                {
+                  "id": "lock",
+                  "title": "Strict 2PL",
+                  "detail": "잠금 요청 시 S/X 호환성 판정",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 1,
+                  "lane": 0,
+                  "group": "잠금 제어"
+                },
+                {
+                  "id": "version",
+                  "title": "MVCC",
+                  "detail": "스냅샷 기반 가시 버전 선택",
+                  "shape": "round",
+                  "tone": "teal",
+                  "tier": 1,
+                  "lane": 1,
+                  "group": "버전 제어"
+                },
+                {
+                  "id": "validate",
+                  "title": "OCC",
+                  "detail": "커밋 전 읽기·쓰기 집합 검증",
+                  "shape": "diamond",
+                  "tone": "purple",
+                  "tier": 1,
+                  "lane": 2,
+                  "group": "낙관적 검증"
+                },
+                {
+                  "id": "db",
+                  "title": "공유 데이터베이스",
+                  "detail": "데이터 조회·갱신 결과 반영",
+                  "shape": "cylinder",
+                  "tone": "teal",
+                  "tier": 2,
+                  "lane": 1,
+                  "group": "데이터 영역"
+                },
+                {
+                  "id": "wait",
+                  "title": "잠금 대기",
+                  "detail": "비호환 잠금 해제까지 대기",
+                  "shape": "round",
+                  "tone": "gray",
+                  "tier": 2,
+                  "lane": 0,
+                  "group": "충돌 처리"
+                },
+                {
+                  "id": "retry",
+                  "title": "중단·재시도",
+                  "detail": "검증 실패 시 사적 변경 폐기",
+                  "shape": "round",
+                  "tone": "purple",
+                  "tier": 2,
+                  "lane": 2,
+                  "group": "충돌 처리"
+                }
+              ],
+              "edges": [
+                {
+                  "from_id": "tx",
+                  "to_id": "lock",
+                  "label": "잠금요청",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "tx",
+                  "to_id": "version",
+                  "label": "버전조회",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "teal",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "tx",
+                  "to_id": "validate",
+                  "label": "사적갱신",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "lock",
+                  "to_id": "db",
+                  "label": "획득",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "lock",
+                  "to_id": "wait",
+                  "label": "비호환",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "gray",
+                  "role": "condition_branch"
+                },
+                {
+                  "from_id": "version",
+                  "to_id": "db",
+                  "label": "조회",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "teal",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "validate",
+                  "to_id": "db",
+                  "label": "성공",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "validate",
+                  "to_id": "retry",
+                  "label": "실패",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "purple",
+                  "role": "condition_branch"
+                }
+              ],
+              "note": "Strict 2PL의 종료 시점까지 배타 잠금 유지 · MVCC의 구버전 관리 부담 · OCC의 재수행 비용",
+              "visual_data": {
+                "equation": "",
+                "equation_caption": "",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "2PL의 충돌 직렬 가능성 보장 · MVCC 기반 스냅샷 격리의 쓰기 편향 가능성 · 기법 간 결합 및 DBMS별 격리 수준 검증 필요",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 290\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrow-blue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#2563EB\"/></marker><marker id=\"arrow-teal\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#0D9488\"/></marker><marker id=\"arrow-purple\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#7C3AED\"/></marker><marker id=\"arrow-gray\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#64748B\"/></marker></defs><rect x=\"1\" y=\"1\" width=\"978\" height=\"288\" rx=\"14\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><g font-size=\"12\" font-weight=\"700\" fill=\"#475569\"><text x=\"100\" y=\"23\">접근 주체</text><text x=\"376\" y=\"23\">병행 제어 기법</text><text x=\"646\" y=\"23\">데이터 영역</text><text x=\"858\" y=\"23\">충돌 처리</text></g><path d=\"M202 32V240M537 32V240M752 32V240\" stroke=\"#E2E8F0\" stroke-dasharray=\"4 4\"/><ellipse cx=\"100\" cy=\"136\" rx=\"86\" ry=\"46\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\" stroke-width=\"1.5\"/><g fill=\"#475569\"><circle cx=\"88\" cy=\"111\" r=\"4\"/><circle cx=\"100\" cy=\"111\" r=\"4\"/><circle cx=\"112\" cy=\"111\" r=\"4\"/></g><text x=\"100\" y=\"135\" font-size=\"14\" font-weight=\"700\" fill=\"#0F172A\">동시 트랜잭션</text><text x=\"100\" y=\"154\" font-size=\"11\" fill=\"#475569\">공유 데이터 접근 요청</text><g fill=\"none\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M157 101H190V62H258\" stroke=\"#2563EB\" marker-end=\"url(#arrow-blue)\"/><path d=\"M186 136H258\" stroke=\"#0D9488\" marker-end=\"url(#arrow-teal)\"/><path d=\"M157 171H190V210H258\" stroke=\"#7C3AED\" marker-end=\"url(#arrow-purple)\"/></g><g font-size=\"11\"><text x=\"225\" y=\"54\" fill=\"#2563EB\">잠금요청</text><text x=\"225\" y=\"128\" fill=\"#0D9488\">버전조회</text><text x=\"225\" y=\"202\" fill=\"#7C3AED\">사적갱신</text></g><rect x=\"260\" y=\"34\" width=\"232\" height=\"56\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><path d=\"M278 58V53a6 6 0 0 1 12 0V58\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"2\"/><rect x=\"275\" y=\"58\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#2563EB\"/><text x=\"376\" y=\"56\" font-size=\"14\" font-weight=\"700\" fill=\"#2563EB\">Strict 2PL</text><text x=\"376\" y=\"76\" font-size=\"12\" fill=\"#0F172A\">잠금 요청 시 S/X 호환성 판정</text><rect x=\"260\" y=\"108\" width=\"232\" height=\"56\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\"/><g fill=\"none\" stroke=\"#0D9488\" stroke-width=\"1.5\"><path d=\"M274 129L284 124L294 129L284 134Z\"/><path d=\"M274 135L284 140L294 135M274 141L284 146L294 141\"/></g><text x=\"376\" y=\"130\" font-size=\"14\" font-weight=\"700\" fill=\"#0D9488\">MVCC</text><text x=\"376\" y=\"150\" font-size=\"12\" fill=\"#0F172A\">스냅샷 기반 가시 버전 선택</text><path d=\"M280 182H472L492 210L472 238H280L260 210Z\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><path d=\"M279 210L286 217L297 202\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"2\"/><text x=\"376\" y=\"204\" font-size=\"14\" font-weight=\"700\" fill=\"#7C3AED\">OCC</text><text x=\"376\" y=\"224\" font-size=\"12\" fill=\"#0F172A\">커밋 전 읽기·쓰기 집합 검증</text><g fill=\"none\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M492 62H528V105H565\" stroke=\"#2563EB\" marker-end=\"url(#arrow-blue)\"/><path d=\"M492 136H565\" stroke=\"#0D9488\" marker-end=\"url(#arrow-teal)\"/><path d=\"M492 210H528V168H565\" stroke=\"#7C3AED\" marker-end=\"url(#arrow-purple)\"/><path d=\"M492 48H771\" stroke=\"#64748B\" stroke-dasharray=\"5 4\" marker-end=\"url(#arrow-gray)\"/><path d=\"M482 224H771\" stroke=\"#7C3AED\" stroke-dasharray=\"5 4\" marker-end=\"url(#arrow-purple)\"/></g><g font-size=\"11\" font-weight=\"600\"><text x=\"547\" y=\"97\" fill=\"#2563EB\">획득</text><text x=\"528\" y=\"128\" fill=\"#0D9488\">조회</text><text x=\"547\" y=\"183\" fill=\"#7C3AED\">성공</text><text x=\"646\" y=\"41\" fill=\"#475569\">비호환</text><text x=\"646\" y=\"216\" fill=\"#7C3AED\">실패</text></g><path d=\"M567 90V180C567 200 725 200 725 180V90Z\" fill=\"#ECFDF5\" stroke=\"#0D9488\" stroke-width=\"1.4\"/><ellipse cx=\"646\" cy=\"90\" rx=\"79\" ry=\"13\" fill=\"#FFFFFF\" stroke=\"#0D9488\" stroke-width=\"1.4\"/><path d=\"M567 165C567 185 725 185 725 165\" fill=\"none\" stroke=\"#6EE7B7\"/><text x=\"646\" y=\"127\" font-size=\"14\" font-weight=\"700\" fill=\"#0F172A\">공유 데이터베이스</text><text x=\"646\" y=\"147\" font-size=\"12\" fill=\"#475569\">조회·갱신 결과 반영</text><rect x=\"773\" y=\"32\" width=\"170\" height=\"58\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#FCD34D\"/><text x=\"858\" y=\"55\" font-size=\"14\" font-weight=\"700\" fill=\"#D97706\">잠금 대기</text><text x=\"858\" y=\"75\" font-size=\"11\" fill=\"#475569\">비호환 잠금 해제까지 대기</text><rect x=\"773\" y=\"182\" width=\"170\" height=\"58\" rx=\"10\" fill=\"#FEF2F2\" stroke=\"#FCA5A5\"/><text x=\"858\" y=\"205\" font-size=\"14\" font-weight=\"700\" fill=\"#DC2626\">중단·재시도</text><text x=\"858\" y=\"225\" font-size=\"11\" fill=\"#475569\">검증 실패 시 사적 변경 폐기</text><rect x=\"14\" y=\"250\" width=\"952\" height=\"29\" rx=\"7\" fill=\"#FFFFFF\" stroke=\"#E2E8F0\"/><g font-size=\"12\" font-weight=\"600\"><text x=\"175\" y=\"269\" fill=\"#2563EB\">Strict 2PL · 종료까지 배타 잠금 유지</text><text x=\"490\" y=\"269\" fill=\"#0D9488\">MVCC · 구버전 저장 및 회수 비용</text><text x=\"805\" y=\"269\" fill=\"#7C3AED\">OCC · 충돌 시 재수행 비용</text></g><path d=\"M335 256V273M645 256V273\" stroke=\"#CBD5E1\"/></g></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "병행 제어의 4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "2PL·Strict 2PL",
+              "text": "확장 단계의 잠금 획득과 축소 단계의 잠금 해제로 충돌 직렬 가능성 확보 및 Strict 2PL의 종료 시점까지 배타 잠금 유지에 따른 연쇄 복귀 방지"
+            },
+            {
+              "label": "S/X 잠금 호환성",
+              "text": "동일 객체에 대한 공유 잠금 간 동시 접근 허용과 배타 잠금 관련 충돌 시 대기 처리 및 공유 잠금의 동시 승격 요청에 따른 교착상태 위험"
+            },
+            {
+              "label": "MVCC 가시성",
+              "text": "스냅샷과 버전별 트랜잭션 정보를 대조하여 가시 버전 선택 및 읽기·쓰기 간 대기 감소와 장기 트랜잭션에 따른 구버전 회수 지연"
+            },
+            {
+              "label": "OCC 검증·재시도",
+              "text": "읽기 단계의 사적 작업 공간 갱신 후 검증 단계에서 동시 실행 트랜잭션의 읽기·쓰기 집합 간 충돌 판정 및 검증 실패 시 중단·재시도"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "격리 수준 선택",
+              "text": "업무별 허용 이상 현상과 무결성 제약에 따른 격리 수준 결정 및 DBMS별 구현 차이 검증"
+            },
+            {
+              "label": "성능 검증 지표",
+              "text": "잠금 대기 시간·교착상태 발생률·버전 보존량·검증 실패율 측정을 통한 병목 원인 식별"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "III. 암기 두음 및 기법별 실무 비교",
+      "subtitle": "충돌 처리 전략과 워크로드별 적용 기준",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "확 · 축 · 스 · 검",
+          "note": "확장 단계의 잠금 획득 → 축소 단계의 잠금 해제 → 스냅샷 기반 가시 버전 선택 → 검증 단계의 충돌 판정과 재시도",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "2PL·MVCC·OCC 핵심 특성 비교",
+          "columns": [
+            {
+              "title": "비교 기준",
+              "weight": 0.9
+            },
+            {
+              "title": "Strict 2PL",
+              "weight": 1.2
+            },
+            {
+              "title": "MVCC",
+              "weight": 1.2
+            },
+            {
+              "title": "OCC",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "병행 제어 원리",
+              "종료까지 배타 잠금 유지",
+              "다중 버전 기반 가시성 제어",
+              "사적 갱신 후 충돌 검증"
+            ],
+            [
+              "충돌 처리 시점",
+              "잠금 요청 시 호환성 판정",
+              "버전 조회 및 갱신 시 충돌 판정",
+              "커밋 전 검증 단계의 충돌 판정"
+            ],
+            [
+              "주요 운영 부담",
+              "잠금 대기 및 교착상태",
+              "구버전 저장 및 정리 비용",
+              "검증 실패에 따른 재수행 비용"
+            ],
+            [
+              "적합한 업무 특성",
+              "갱신 충돌이 잦은 단기 거래",
+              "일관된 조회가 많은 혼합 업무",
+              "충돌 빈도가 낮은 독립적 갱신"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용 및 운영 리스크",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "계좌 이체·재고 차감 등 동시 갱신 시나리오에서 격리 수준별 갱신 손실과 무결성 위반 여부 검증 및 처리량·응답시간 비교"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "스냅샷 격리에서 서로 다른 행의 갱신에 따른 쓰기 편향 발생 가능성 고려 및 직렬 가능 격리 수준 적용과 충돌 재시도 정책 수립"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "핵심 구분 · 2PL의 잠금 순서 제약 / MVCC의 버전 가시성 제어 / OCC의 사후 충돌 검증 · 기법 간 결합 가능성과 격리 수준별 보장 범위 구별"
+}
