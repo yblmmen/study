@@ -1,0 +1,299 @@
+{
+  "schema_version": "4.2",
+  "topic": "WAL과 ARIES 복구 알고리즘",
+  "domain_code": "DB",
+  "domain_name": "데이터베이스",
+  "category": "DB · 데이터베이스",
+  "english_title": "WAL and ARIES Recovery",
+  "subtitle": "로그 선행 기록과 장애 시점의 이력 재현을 통한 트랜잭션 복구",
+  "importance": "핵심",
+  "difficulty": "상",
+  "note_id": "003",
+  "sections": [
+    {
+      "title": "WAL과 ARIES 복구 알고리즘",
+      "subtitle": "로그 영속화 순서와 트랜잭션 원자성·지속성의 관계",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "WAL은 데이터 페이지보다 변경 로그를 먼저 영속화하는 규약이며, ARIES는 이를 기반으로 장애 직전의 변경 이력을 재현한 뒤 미완료 트랜잭션을 취소하여 원자성과 지속성을 확보하는 복구 알고리즘",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "버퍼 교체와 커밋 시점의 페이지 기록을 분리하는 Steal·No-Force 정책에 따른 복구 요구"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "미커밋 변경의 디스크 반영과 커밋 변경의 디스크 미반영에 따른 데이터 불일치 해소"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "버퍼 관리 정책과 복구 연산",
+          "items": [
+            {
+              "label": "Steal과 Undo",
+              "text": "커밋 이전에도 변경 페이지의 디스크 기록을 허용하므로 장애 시 미커밋 변경의 취소 필요"
+            },
+            {
+              "label": "No-Force와 Redo",
+              "text": "커밋 시 변경 페이지의 즉시 기록을 강제하지 않으므로 장애 시 미반영 커밋 변경의 재실행 필요"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "WAL 기록 규약과 ARIES 복구 절차",
+      "subtitle": "로그 순서 번호와 복구 관리 테이블을 활용한 단계별 처리",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "WAL과 ARIES 복구 알고리즘",
+          "panels": [
+            {
+              "title": "로그 선행 영속화와 장애 복구 3단계",
+              "kind": "flow",
+              "diagram_type": "wal_recovery_tracks",
+              "nodes": [
+                {
+                  "id": "wal",
+                  "title": "WAL 로그 영속화",
+                  "detail": "변경 로그의 선행 영속화",
+                  "shape": "cylinder",
+                  "tone": "blue",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "정상 처리"
+                },
+                {
+                  "id": "page",
+                  "title": "데이터 페이지 기록",
+                  "detail": "pageLSN까지 로그 영속화 후 기록",
+                  "shape": "round",
+                  "tone": "teal",
+                  "tier": 1,
+                  "lane": 0,
+                  "group": "정상 처리"
+                },
+                {
+                  "id": "commit",
+                  "title": "커밋 성공 응답",
+                  "detail": "커밋 로그 영속화 후 응답",
+                  "shape": "round",
+                  "tone": "teal",
+                  "tier": 1,
+                  "lane": 1,
+                  "group": "정상 처리"
+                },
+                {
+                  "id": "analysis",
+                  "title": "분석 · Analysis",
+                  "detail": "체크포인트부터 관리 테이블 재구성",
+                  "shape": "round",
+                  "tone": "purple",
+                  "tier": 1,
+                  "lane": 2,
+                  "group": "장애 복구"
+                },
+                {
+                  "id": "redo",
+                  "title": "재실행 · Redo",
+                  "detail": "최소 recLSN부터 미커밋 이력까지 재현",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 2,
+                  "lane": 2,
+                  "group": "장애 복구"
+                },
+                {
+                  "id": "undo",
+                  "title": "취소 · Undo",
+                  "detail": "미완료 변경 역순 취소 및 CLR 기록",
+                  "shape": "round",
+                  "tone": "teal",
+                  "tier": 3,
+                  "lane": 2,
+                  "group": "장애 복구"
+                }
+              ],
+              "edges": [
+                {
+                  "from_id": "wal",
+                  "to_id": "page",
+                  "label": "선행",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "condition_branch"
+                },
+                {
+                  "from_id": "wal",
+                  "to_id": "commit",
+                  "label": "선행",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "condition_branch"
+                },
+                {
+                  "from_id": "wal",
+                  "to_id": "analysis",
+                  "label": "장애 시",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "purple",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "analysis",
+                  "to_id": "redo",
+                  "label": "DPT",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "redo",
+                  "to_id": "undo",
+                  "label": "재현 후",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "teal",
+                  "role": "main_flow"
+                }
+              ],
+              "note": "Steal에 따른 Undo 필요성 및 No-Force에 따른 Redo 필요성",
+              "visual_data": {
+                "equation": "flushedLSN ≥ pageLSN",
+                "equation_caption": "데이터 페이지 기록의 선행 조건",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "WAL의 로그 기록 순서 보장과 ARIES의 이력 재현·미완료 변경 취소를 통한 원자성 및 지속성 확보",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 265\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrow-blue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#2563EB\"/></marker><marker id=\"arrow-purple\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#7C3AED\"/></marker><marker id=\"arrow-teal\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#0D9488\"/></marker></defs><rect x=\"1\" y=\"1\" width=\"978\" height=\"263\" rx=\"13\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\"/><rect x=\"12\" y=\"12\" width=\"346\" height=\"198\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/><rect x=\"371\" y=\"12\" width=\"597\" height=\"198\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/><g font-family=\"'Noto Sans KR', sans-serif\"><text x=\"27\" y=\"34\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#2563EB\">정상 처리 · WAL 기록 규약</text><text x=\"386\" y=\"34\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#7C3AED\">장애 복구 · ARIES 3단계</text><path d=\"M26 78V135C26 149 152 149 152 135V78Z\" fill=\"#EFF6FF\" stroke=\"#93C5FD\" stroke-width=\"1.5\"/><ellipse cx=\"89\" cy=\"78\" rx=\"63\" ry=\"11\" fill=\"#DBEAFE\" stroke=\"#93C5FD\" stroke-width=\"1.5\"/><text x=\"89\" y=\"107\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#2563EB\">WAL 로그</text><text x=\"89\" y=\"126\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" fill=\"#475569\">선행 영속화</text><rect x=\"194\" y=\"48\" width=\"151\" height=\"60\" rx=\"8\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\"/><text x=\"269.5\" y=\"69\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#0F172A\">데이터 페이지 기록</text><text x=\"269.5\" y=\"89\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" fill=\"#475569\">pageLSN까지 영속화</text><rect x=\"194\" y=\"119\" width=\"151\" height=\"60\" rx=\"8\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\"/><text x=\"269.5\" y=\"141\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#0F172A\">커밋 성공 응답</text><text x=\"269.5\" y=\"161\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" fill=\"#475569\">커밋 로그까지 영속화</text><path d=\"M152 105H166V78H191\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"1.6\" marker-end=\"url(#arrow-blue)\"/><path d=\"M166 105V149H191\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"1.6\" marker-end=\"url(#arrow-blue)\"/><circle cx=\"166\" cy=\"105\" r=\"3\" fill=\"#2563EB\"/><text x=\"177\" y=\"69\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" fill=\"#2563EB\">선행</text><text x=\"179\" y=\"139\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" fill=\"#2563EB\">선행</text><path d=\"M89 146V194H399V171\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"1.7\" stroke-dasharray=\"5 4\" marker-end=\"url(#arrow-purple)\"/><rect x=\"137\" y=\"183\" width=\"55\" height=\"21\" rx=\"10\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><text x=\"164.5\" y=\"197.5\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#7C3AED\">장애 시</text><rect x=\"385\" y=\"48\" width=\"163\" height=\"121\" rx=\"8\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><path d=\"M393 48H540Q548 48 548 56V80H385V56Q385 48 393 48Z\" fill=\"#7C3AED\"/><text x=\"466.5\" y=\"69\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#FFFFFF\">01 분석 · Analysis</text><text x=\"466.5\" y=\"100\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F172A\">체크포인트 시작 LSN</text><text x=\"466.5\" y=\"119\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11.5\" fill=\"#475569\">로그 순방향 탐색</text><path d=\"M397 130H536\" stroke=\"#C4B5FD\"/><text x=\"466.5\" y=\"151\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#7C3AED\">TT · DPT 재구성</text><rect x=\"588\" y=\"48\" width=\"163\" height=\"121\" rx=\"8\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><path d=\"M596 48H743Q751 48 751 56V80H588V56Q588 48 596 48Z\" fill=\"#2563EB\"/><text x=\"669.5\" y=\"69\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#FFFFFF\">02 재실행 · Redo</text><text x=\"669.5\" y=\"100\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F172A\">DPT 최소 recLSN</text><text x=\"669.5\" y=\"119\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11.5\" fill=\"#475569\">pageLSN 비교 · 순방향</text><path d=\"M600 130H739\" stroke=\"#93C5FD\"/><text x=\"669.5\" y=\"151\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#2563EB\">미커밋 포함 이력 재현</text><rect x=\"791\" y=\"48\" width=\"163\" height=\"121\" rx=\"8\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\"/><path d=\"M799 48H946Q954 48 954 56V80H791V56Q791 48 799 48Z\" fill=\"#0D9488\"/><text x=\"872.5\" y=\"69\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#FFFFFF\">03 취소 · Undo</text><text x=\"872.5\" y=\"100\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F172A\">취소 대상 최대 lastLSN</text><text x=\"872.5\" y=\"119\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11.5\" fill=\"#475569\">prevLSN 역방향 추적</text><path d=\"M803 130H942\" stroke=\"#6EE7B7\"/><text x=\"872.5\" y=\"151\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0D9488\">미완료 취소 · CLR 기록</text><path d=\"M549 112H585\" stroke=\"#2563EB\" stroke-width=\"1.7\" marker-end=\"url(#arrow-blue)\"/><text x=\"568\" y=\"103\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#2563EB\">DPT</text><path d=\"M752 112H788\" stroke=\"#0D9488\" stroke-width=\"1.7\" marker-end=\"url(#arrow-teal)\"/><text x=\"771\" y=\"103\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#0D9488\">재현 후</text><text x=\"679\" y=\"194\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11.5\" fill=\"#475569\">TT 트랜잭션 테이블　·　DPT 더티 페이지 테이블　·　CLR 보상 로그</text><rect x=\"12\" y=\"220\" width=\"956\" height=\"33\" rx=\"8\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><text x=\"172\" y=\"241\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#2563EB\">WAL · 로그 선행 기록</text><path d=\"M330 227V246M650 227V246\" stroke=\"#93C5FD\"/><text x=\"490\" y=\"241\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F172A\">No-Force · Redo를 통한 지속성 확보</text><text x=\"809\" y=\"241\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F172A\">Steal · Undo를 통한 원자성 확보</text></g></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "로그 기록과 복구의 4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "WAL 기록 순서",
+              "text": "로그 순서 번호인 LSN을 기준으로 페이지 기록 전 pageLSN까지의 로그를 영속화하고, 커밋 성공 응답 전 커밋 로그까지의 영속화를 보장"
+            },
+            {
+              "label": "분석 · Analysis",
+              "text": "마스터 레코드가 가리키는 체크포인트 시작 로그부터 순방향 탐색으로 트랜잭션 테이블과 더티 페이지 테이블을 재구성하고 취소 대상 식별"
+            },
+            {
+              "label": "재실행 · Redo",
+              "text": "더티 페이지 테이블의 최소 recLSN부터 미커밋 변경까지 이력 재현, 테이블 미등재 또는 recLSN 미만인 로그와 pageLSN이 로그 LSN 이상인 변경은 제외"
+            },
+            {
+              "label": "취소 · Undo",
+              "text": "미완료 트랜잭션의 최대 LSN부터 prevLSN을 따라 역순 취소하고 보상 로그인 CLR을 기록, 기존 CLR은 undoNextLSN으로 건너뛰어 중복 취소 방지"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "체크포인트 설계와 복구 비용 관리",
+          "items": [
+            {
+              "label": "Fuzzy Checkpoint",
+              "text": "트랜잭션 처리를 지속하며 두 관리 테이블의 상태를 로그에 기록하고 전체 더티 페이지의 일괄 출력을 생략"
+            },
+            {
+              "label": "재실행 범위 관리",
+              "text": "오래된 더티 페이지의 잔류로 인한 최소 recLSN 정체를 감시하고 백그라운드 페이지 기록 주기 조정"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "복구 단계 암기와 장애 검증",
+      "subtitle": "단계별 탐색 방향·기준점·처리 결과의 구분",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "선 · 분 · 재 · 취",
+          "note": "선은 데이터보다 로그의 선행 영속화, 분은 장애 시점의 상태 분석, 재는 미커밋 변경까지 포함한 이력 재현, 취는 미완료 트랜잭션의 역순 취소",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "ARIES 3단계 복구 비교",
+          "columns": [
+            {
+              "title": "비교 기준",
+              "weight": 0.9
+            },
+            {
+              "title": "분석 · Analysis",
+              "weight": 1.2
+            },
+            {
+              "title": "재실행 · Redo",
+              "weight": 1.2
+            },
+            {
+              "title": "취소 · Undo",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "로그 탐색 시작점",
+              "최근 완료 체크포인트의 시작 LSN",
+              "더티 페이지 테이블의 최소 recLSN",
+              "취소 대상별 lastLSN 중 최댓값"
+            ],
+            [
+              "로그 탐색 방향",
+              "로그 끝까지 순방향 탐색",
+              "로그 끝까지 순방향 탐색",
+              "트랜잭션별 로그 체인의 역방향 탐색"
+            ],
+            [
+              "주요 판정 기준",
+              "트랜잭션 상태와 페이지 변경 이력",
+              "recLSN·pageLSN과 로그 LSN 비교",
+              "로그의 취소 가능 여부와 CLR 구분"
+            ],
+            [
+              "단계별 처리 결과",
+              "복구 관리 테이블 재구성",
+              "장애 직전 페이지 상태 재현",
+              "미완료 변경 제거와 CLR 기록"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용과 운영 리스크",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "커밋 로그 영속화 직후와 미커밋 페이지 기록 직후에 장애를 주입하여 재기동 후 커밋 데이터 보존 및 미커밋 변경 제거 여부 검증"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "장기 트랜잭션의 취소 로그 누적과 오래된 더티 페이지의 잔류에 따른 복구 시간 증가에 대비하여 로그 보존 용량과 복구 목표 시간 점검"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "WAL은 기록 순서의 보장, ARIES는 분석·이력 재현·미완료 변경 취소를 통한 장애 복구"
+}
