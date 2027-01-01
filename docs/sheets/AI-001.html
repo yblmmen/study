@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta name="studycard-build" content="sc6-AI-001-1tpts3z-9410"><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>RAG(검색 증강 생성) 아키텍처</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #0F172A;
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#7C3AED,#6D28D9);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #7C3AED; color: #FFFFFF; }
+  .b-cat { background: rgba(255,255,255,0.12); color: #E2E8F0; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #7C3AED; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #38BDF8;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #CBD5E1;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #7C3AED;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #7C3AED;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #7C3AED; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #7C3AED;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #7C3AED;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #7C3AED;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">AI</span><span class="badge b-cat">AI · 인공지능</span></div><div class="badge-group"><span class="badge b-imp">중요도: 핵심</span><span class="badge b-diff">난이도: 상</span></div></div><h1 class="hero-title">RAG(검색 증강 생성) 아키텍처</h1><div class="hero-eng">Retrieval-Augmented Generation</div><div class="hero-sub">RAG(검색 증강 생성) 아키텍처</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">I. RAG 개요 및 핵심 정의</h2><div class="tier-sub">외부 지식과 대규모 언어모델의 결합</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">사용자 질의와 관련된 외부 지식을 검색하고 검색 결과를 대규모 언어모델의 입력 문맥에 결합하여 최신 지식 반영과 근거 기반 응답 생성을 지원하는 인공지능 아키텍처</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">사전학습 모델의 지식 시점 제약과 기업 내부 지식 부족에 따른 환각 및 재학습 비용 증가</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">모델 파라미터 변경 없이 외부 지식 갱신을 통한 응답의 사실성 및 출처 추적성 향상</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>적용 전제 및 설계 목표</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">적용 전제</div><div class="col-text">신뢰성 있는 원천 문서 확보와 문서별 접근권한·버전·출처 메타데이터 관리체계 구축</div></div><div class="col-card col-b"><div class="col-label">설계 목표</div><div class="col-text">검색 재현율과 응답 충실도 향상을 위한 검색 후보 수·문맥 길이·추론 지연 간 균형 확보</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">II. RAG 개념도 및 핵심 기술요소</h2><div class="tier-sub">오프라인 지식 색인과 온라인 검색·생성의 연계</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>RAG(검색 증강 생성) 아키텍처</div><div class="diag-canvas"><svg viewBox="0 0 980 265" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#2563EB"/></marker><marker id="arrow-purple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#7C3AED"/></marker><marker id="arrow-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#0D9488"/></marker></defs><rect width="980" height="265" rx="12" fill="#FFFFFF"/><rect x="8" y="7" width="964" height="96" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/><rect x="8" y="119" width="964" height="105" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/><g font-family="'Noto Sans KR', sans-serif"><g font-size="13" font-weight="700" fill="#475569"><text x="24" y="29">오프라인 지식 색인</text><text x="24" y="140">온라인 검색·생성</text></g><rect x="24" y="40" width="190" height="51" rx="9" fill="#EFF6FF" stroke="#93C5FD"/><rect x="271" y="40" width="202" height="51" rx="9" fill="#EFF6FF" stroke="#93C5FD"/><path d="M541 43C541 30 751 30 751 43V82C751 96 541 96 541 82Z" fill="#FFFFFF" stroke="#94A3B8"/><ellipse cx="646" cy="43" rx="105" ry="9" fill="#E2E8F0" stroke="#94A3B8"/><g text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A"><text x="119" y="61">문서 청킹</text><text x="372" y="61">임베딩·색인 구축</text><text x="646" y="67">지식 저장소</text></g><g text-anchor="middle" font-size="11.5" fill="#475569"><text x="119" y="79">의미 단위 분할·문맥 중첩</text><text x="372" y="79">청크 벡터화·역색인 구축</text><text x="646" y="83">벡터·역색인·권한·출처</text></g><g fill="none" stroke="#2563EB" stroke-width="1.7" marker-end="url(#arrow-blue)"><path d="M214 66H267"/><path d="M473 66H537"/></g><g text-anchor="middle" font-size="11" fill="#2563EB"><text x="241" y="58">청크</text><text x="505" y="58">저장</text></g><rect x="778" y="34" width="174" height="58" rx="8" fill="#F5F3FF" stroke="#C4B5FD" stroke-dasharray="4 3"/><g text-anchor="middle"><text x="865" y="56" font-size="13" font-weight="700" fill="#7C3AED">원천 문서 관리</text><text x="865" y="76" font-size="11.5" fill="#475569">신뢰도 검증·버전 관리</text></g><path d="M646 93V111H348V150" fill="none" stroke="#7C3AED" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#arrow-purple)"/><rect x="476" y="102" width="42" height="17" rx="5" fill="#F5F3FF"/><text x="497" y="115" text-anchor="middle" font-size="11" font-weight="700" fill="#7C3AED">색인</text><ellipse cx="119" cy="183" rx="95" ry="30" fill="#EFF6FF" stroke="#93C5FD"/><rect x="253" y="153" width="190" height="60" rx="9" fill="#EFF6FF" stroke="#93C5FD"/><rect x="487" y="153" width="214" height="60" rx="9" fill="#F5F3FF" stroke="#C4B5FD"/><rect x="745" y="153" width="207" height="60" rx="9" fill="#ECFDF5" stroke="#6EE7B7"/><g text-anchor="middle" font-size="14" font-weight="700"><text x="119" y="179" fill="#0F172A">사용자 질의</text><text x="348" y="179" fill="#0F172A">하이브리드 검색</text><text x="594" y="179" fill="#7C3AED">재순위화·문맥 구성</text><text x="848.5" y="179" fill="#0D9488">LLM 응답 생성</text></g><g text-anchor="middle" font-size="11.5" fill="#475569"><text x="119" y="197">원문 질의·질의 임베딩</text><text x="348" y="197">BM25·벡터 검색 순위 융합</text><text x="594" y="197">교차 인코더 기반 근거 선별</text><text x="848.5" y="197">질의·근거 기반 답변과 출처</text></g><g fill="none" stroke="#2563EB" stroke-width="1.7" marker-end="url(#arrow-blue)"><path d="M214 183H249"/><path d="M443 183H483"/></g><path d="M701 183H741" fill="none" stroke="#0D9488" stroke-width="1.7" marker-end="url(#arrow-teal)"/><g text-anchor="middle" font-size="11"><text x="233" y="175" fill="#2563EB">질의</text><text x="465" y="175" fill="#2563EB">후보</text><text x="723" y="175" fill="#0D9488">문맥</text></g><rect x="8" y="232" width="964" height="27" rx="7" fill="#F5F3FF" stroke="#C4B5FD"/><g font-size="12" text-anchor="middle"><text x="85" y="250" font-weight="700" fill="#7C3AED">신뢰 경계 통제</text><path d="M162 238V253M430 238V253M715 238V253" stroke="#C4B5FD"/><g fill="#475569"><text x="296" y="250">검색 단계의 문서 접근권한 필터링</text><text x="572.5" y="250">외부 문서 내 악성 지시문 격리</text><text x="843.5" y="250">근거 부족 시 답변 보류</text></g></g></g></svg></div><div class="diag-footnote">핵심 논점 · 검색 재현율과 생성 충실도의 분리 평가 및 문서 버전·출처 기반 근거 추적성 확보</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>RAG 아키텍처의 4대 핵심 기술요소</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">문서 청킹</span></div><div class="grid-item-body">문서 구조와 의미 경계를 기준으로 원문을 청크로 분할하고 인접 구간 중첩으로 문맥 단절 완화 및 과도한 중첩에 따른 색인 중복 고려</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">임베딩·벡터 색인</span></div><div class="grid-item-body">문서와 질의를 호환되는 벡터 공간에 매핑하고 벡터 DB의 근사 최근접 이웃 탐색으로 검색 가속 및 근사화에 따른 재현율 저하 고려</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">하이브리드 검색</span></div><div class="grid-item-body">BM25 기반 키워드 검색과 벡터 의미 검색의 순위를 RRF로 융합하여 고유명사·유사 표현 검색 보완 및 후보군 누락 한계 고려</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">재순위화·생성</span></div><div class="grid-item-body">교차 인코더로 질의와 후보 문서의 관련성을 재평가하고 상위 근거를 프롬프트에 결합하여 환각 완화 및 추가 추론 지연 고려</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계·운영 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">검색 품질 최적화</div><div class="col-text">질의 유형별 Recall@K·MRR 측정을 통한 청크 크기와 검색 후보 수 최적화</div></div><div class="col-card col-b"><div class="col-label">문맥·보안 관리</div><div class="col-text">검색 단계의 접근권한 필터링과 외부 문서 내 악성 지시문 격리를 통한 정보 유출 방지</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">III. 실전 암기 및 품질평가</h2><div class="tier-sub">검색 품질과 생성 품질의 분리 평가</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">청 · 임 · 검 · 생 · 평</div><div class="mem-note">청킹으로 문맥 단위 분할 → 임베딩으로 벡터 색인 구축 → 검색과 재순위화로 근거 선별 → 생성 모델의 근거 기반 응답 구성 → 평가 지표로 품질 검증</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>RAGAS 핵심 품질평가 지표 비교</div><table class="cmp-table"><thead><tr><th>평가 지표</th><th>측정 기준</th><th>품질 저하 원인</th></tr></thead><tbody><tr class=""><td class="col-key">문맥 정밀도(Context Precision)</td><td class="">관련 청크의 상위 순위 배치 수준</td><td class="">무관한 검색 결과의 상위 노출</td></tr><tr class="striped"><td class="col-key">문맥 재현율(Context Recall)</td><td class="">참조 답변의 주장 중 검색 문맥으로 뒷받침되는 비율</td><td class="">필수 근거 문서의 검색 누락</td></tr><tr class=""><td class="col-key">충실도(Faithfulness)</td><td class="">생성 답변의 주장 중 검색 문맥이 지지하는 비율</td><td class="">검색 근거를 벗어난 주장 생성</td></tr><tr class="striped"><td class="col-key">답변 관련성(Answer Relevancy)</td><td class="">원질의와 답변에서 역생성한 질문 간 의미 유사도</td><td class="">질의 의도 이탈 및 불필요한 내용 생성</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>실무 적용 및 운영 리스크</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">사내 규정 질의응답에 문서 버전별 색인과 출처 인용을 적용하고 대표 질의·참조 답변 평가셋으로 검색 및 생성 품질의 회귀 검증</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">오염된 원천 문서와 색인 갱신 지연에 따른 오답 전파 위험을 줄이기 위한 문서 신뢰도 검증 및 근거 부족 시 답변 보류 정책 적용</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>핵심 논점 · 검색 재현율과 생성 충실도의 분리 평가 및 근거 추적성 확보</span><span class="footer-right">TECH NOTE 016</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>
