@@ -1,0 +1,319 @@
+{
+  "schema_version": "4.2",
+  "topic": "L4 스위치와 L7 스위치 부하분산",
+  "domain_code": "NW",
+  "domain_name": "네트워크",
+  "category": "NW · 네트워크",
+  "english_title": "L4 and L7 Switch Load Balancing",
+  "subtitle": "전송계층과 응용계층의 부하분산 원리 및 설계 기준",
+  "importance": "핵심",
+  "difficulty": "중",
+  "note_id": "010",
+  "sections": [
+    {
+      "title": "I. 부하분산 개요 및 핵심 정의",
+      "subtitle": "가상 서비스 주소 기반의 서버 부하분산과 가용성 확보",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "L4·L7 스위치 부하분산은 가상 IP로 유입된 트래픽을 전송계층 연결 정보 또는 응용계층 요청 내용에 따라 복수의 정상 서버에 분배하여 서비스 가용성과 처리 성능을 확보하는 기술",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "단일 서버의 처리 용량 한계와 장애에 따른 서비스 중단 위험 증가로 수평 확장 구조 도입"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "서버별 처리 능력과 실시간 부하를 고려한 자원 활용률 향상 및 장애 서버의 자동 격리"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "부하분산 적용 전제 및 성능 지표",
+          "items": [
+            {
+              "label": "적용 전제",
+              "text": "가상 IP인 VIP와 실제 서버 IP인 RIP의 매핑 및 서버 풀별 서비스 포트·상태 점검 정책 구성"
+            },
+            {
+              "label": "성능 지표",
+              "text": "초당 신규 연결 수인 CPS와 동시 연결 수·처리량·응답시간을 기준으로 장비 용량 및 병목 구간 산정"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "II. 부하분산 구조 및 핵심 기술요소",
+      "subtitle": "서버 선택·패킷 전달·상태 감시·서비스 품질 제어",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "L4·L7 스위치 부하분산 구조",
+          "panels": [
+            {
+              "title": "VIP 기반 트래픽 분산과 계층별 서버 선택 기준",
+              "kind": "flow",
+              "diagram_type": "semantic_stageboard",
+              "nodes": [
+                {
+                  "id": "client",
+                  "title": "클라이언트",
+                  "detail": "서비스 접속 요청",
+                  "shape": "ellipse",
+                  "tone": "gray",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "서비스 이용자"
+                },
+                {
+                  "id": "vip",
+                  "title": "가상 IP(VIP)",
+                  "detail": "서비스 대표 주소",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 1,
+                  "lane": 0,
+                  "group": "가상 서비스"
+                },
+                {
+                  "id": "l4",
+                  "title": "L4 스위치",
+                  "detail": "IP·포트·프로토콜 기반 흐름 분산",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 2,
+                  "lane": 0,
+                  "group": "전송계층 분산"
+                },
+                {
+                  "id": "l7",
+                  "title": "L7 스위치",
+                  "detail": "호스트·경로·헤더·쿠키 기반 요청 분산",
+                  "shape": "box",
+                  "tone": "purple",
+                  "tier": 2,
+                  "lane": 1,
+                  "group": "응용계층 분산"
+                },
+                {
+                  "id": "pool4",
+                  "title": "TCP·UDP 서버 풀",
+                  "detail": "정상 서버 간 연결·흐름 분배",
+                  "shape": "box",
+                  "tone": "teal",
+                  "tier": 3,
+                  "lane": 0,
+                  "group": "실제 서버 팜"
+                },
+                {
+                  "id": "pool7",
+                  "title": "웹 서비스 서버 풀",
+                  "detail": "요청 경로별 정상 서버 선택",
+                  "shape": "box",
+                  "tone": "teal",
+                  "tier": 3,
+                  "lane": 1,
+                  "group": "실제 서버 팜"
+                },
+                {
+                  "id": "health",
+                  "title": "헬스 체크",
+                  "detail": "TCP 접속·HTTP 응답 검증",
+                  "shape": "round",
+                  "tone": "purple",
+                  "tier": 2,
+                  "lane": 2,
+                  "group": "가용성 제어"
+                }
+              ],
+              "edges": [
+                {
+                  "from_id": "client",
+                  "to_id": "vip",
+                  "label": "접속",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "gray",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "vip",
+                  "to_id": "l4",
+                  "label": "L4방식",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "condition_branch"
+                },
+                {
+                  "from_id": "vip",
+                  "to_id": "l7",
+                  "label": "L7방식",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "condition_branch"
+                },
+                {
+                  "from_id": "l4",
+                  "to_id": "pool4",
+                  "label": "흐름별",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "l7",
+                  "to_id": "pool7",
+                  "label": "요청별",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "health",
+                  "to_id": "pool4",
+                  "label": "점검",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "purple",
+                  "role": "support_flow"
+                },
+                {
+                  "from_id": "health",
+                  "to_id": "pool7",
+                  "label": "점검",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "purple",
+                  "role": "support_flow"
+                }
+              ],
+              "note": "L4와 L7의 대안 구성 비교 및 헬스 체크 기반 장애 서버 제외",
+              "visual_data": {
+                "equation": "",
+                "equation_caption": "",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "핵심 구분 · L4의 연결·흐름 단위 분산과 L7의 응용 요청 단위 분산 및 HTTPS 콘텐츠 분석을 위한 TLS 종료",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 265\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrow-gray\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#64748B\"/></marker><marker id=\"arrow-blue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#2563EB\"/></marker><marker id=\"arrow-purple\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#7C3AED\"/></marker></defs><rect x=\"1\" y=\"1\" width=\"978\" height=\"263\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\"/><rect x=\"12\" y=\"12\" width=\"274\" height=\"192\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#E2E8F0\"/><rect x=\"300\" y=\"12\" width=\"340\" height=\"192\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#E2E8F0\"/><rect x=\"654\" y=\"12\" width=\"314\" height=\"192\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#E2E8F0\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#475569\"><text x=\"149\" y=\"33\">가상 서비스 진입점</text><text x=\"470\" y=\"33\">계층별 부하분산 방식</text><text x=\"811\" y=\"33\">실제 서버 팜(RIP)</text></g><ellipse cx=\"74\" cy=\"120\" rx=\"53\" ry=\"34\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\" stroke-width=\"1.5\"/><rect x=\"167\" y=\"87\" width=\"108\" height=\"66\" rx=\"8\" fill=\"#EFF6FF\" stroke=\"#93C5FD\" stroke-width=\"1.5\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><text x=\"74\" y=\"116\" font-size=\"14\" font-weight=\"700\" fill=\"#0F172A\">클라이언트</text><text x=\"74\" y=\"135\" font-size=\"11\" fill=\"#475569\">접속 요청</text><text x=\"221\" y=\"115\" font-size=\"14\" font-weight=\"700\" fill=\"#2563EB\">가상 IP(VIP)</text><text x=\"221\" y=\"135\" font-size=\"11.5\" fill=\"#475569\">서비스 대표 주소</text></g><path d=\"M127 120H165\" fill=\"none\" stroke=\"#64748B\" stroke-width=\"1.6\" marker-end=\"url(#arrow-gray)\"/><text x=\"146\" y=\"111\" font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">접속</text><rect x=\"359\" y=\"43\" width=\"268\" height=\"70\" rx=\"8\" fill=\"#EFF6FF\" stroke=\"#93C5FD\" stroke-width=\"1.5\"/><rect x=\"359\" y=\"124\" width=\"268\" height=\"70\" rx=\"8\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\" stroke-width=\"1.5\"/><path d=\"M275 120H292V78H357\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"1.7\" marker-end=\"url(#arrow-blue)\"/><path d=\"M275 120H292V159H357\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"1.7\" marker-end=\"url(#arrow-purple)\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\"><text x=\"325\" y=\"69\" fill=\"#2563EB\">L4 방식</text><text x=\"325\" y=\"150\" fill=\"#7C3AED\">L7 방식</text></g><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><text x=\"493\" y=\"62\" font-size=\"14\" font-weight=\"700\" fill=\"#2563EB\">L4 스위치 · 전송계층</text><text x=\"493\" y=\"82\" font-size=\"12.5\" fill=\"#0F172A\">출발지·목적지 IP와 포트, 프로토콜</text><text x=\"493\" y=\"100\" font-size=\"11.5\" fill=\"#475569\">TLS 복호화 없는 연결 정보 기반 전달</text><text x=\"493\" y=\"143\" font-size=\"14\" font-weight=\"700\" fill=\"#7C3AED\">L7 스위치 · 응용계층</text><text x=\"493\" y=\"163\" font-size=\"12.5\" fill=\"#0F172A\">HTTP 호스트·경로·헤더·쿠키</text><text x=\"493\" y=\"181\" font-size=\"11.5\" fill=\"#475569\">HTTPS 콘텐츠 분석 시 TLS 종료</text></g><path d=\"M627 78H697\" stroke=\"#2563EB\" stroke-width=\"1.7\" fill=\"none\" marker-end=\"url(#arrow-blue)\"/><path d=\"M627 159H697\" stroke=\"#7C3AED\" stroke-width=\"1.7\" fill=\"none\" marker-end=\"url(#arrow-purple)\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\"><text x=\"662\" y=\"69\" fill=\"#2563EB\">흐름별</text><text x=\"662\" y=\"150\" fill=\"#7C3AED\">요청별</text></g><rect x=\"699\" y=\"43\" width=\"237\" height=\"70\" rx=\"8\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\" stroke-width=\"1.5\"/><rect x=\"699\" y=\"124\" width=\"237\" height=\"70\" rx=\"8\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\" stroke-width=\"1.5\"/><g fill=\"#FFFFFF\" stroke=\"#0D9488\" stroke-width=\"1.2\"><rect x=\"711\" y=\"57\" width=\"32\" height=\"12\" rx=\"3\"/><rect x=\"711\" y=\"72\" width=\"32\" height=\"12\" rx=\"3\"/><rect x=\"711\" y=\"87\" width=\"32\" height=\"12\" rx=\"3\"/><rect x=\"711\" y=\"138\" width=\"32\" height=\"12\" rx=\"3\"/><rect x=\"711\" y=\"153\" width=\"32\" height=\"12\" rx=\"3\"/><rect x=\"711\" y=\"168\" width=\"32\" height=\"12\" rx=\"3\"/></g><g fill=\"#059669\"><circle cx=\"718\" cy=\"63\" r=\"2\"/><circle cx=\"718\" cy=\"78\" r=\"2\"/><circle cx=\"718\" cy=\"93\" r=\"2\"/><circle cx=\"718\" cy=\"144\" r=\"2\"/><circle cx=\"718\" cy=\"159\" r=\"2\"/><circle cx=\"718\" cy=\"174\" r=\"2\"/></g><path d=\"M725 63H737M725 78H737M725 93H737M725 144H737M725 159H737M725 174H737\" stroke=\"#0D9488\" stroke-width=\"1.3\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><text x=\"838\" y=\"73\" font-size=\"14\" font-weight=\"700\" fill=\"#0D9488\">TCP·UDP 서버 풀</text><text x=\"838\" y=\"93\" font-size=\"11.5\" fill=\"#475569\">정상 서버 간 연결·흐름 분배</text><text x=\"838\" y=\"154\" font-size=\"14\" font-weight=\"700\" fill=\"#0D9488\">웹 서비스 서버 풀</text><text x=\"838\" y=\"174\" font-size=\"11.5\" fill=\"#475569\">요청 경로별 정상 서버 선택</text></g><rect x=\"12\" y=\"215\" width=\"924\" height=\"38\" rx=\"10\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><text x=\"91\" y=\"239\" font-size=\"14\" font-weight=\"700\" fill=\"#7C3AED\">헬스 체크</text><text x=\"300\" y=\"239\" font-size=\"12.5\" fill=\"#0F172A\">TCP 접속 가능 여부 · HTTP 응답 검증</text><text x=\"578\" y=\"239\" font-size=\"12.5\" fill=\"#475569\">연속 실패 서버의 분산 대상 제외</text><text x=\"850\" y=\"239\" font-size=\"12\" font-weight=\"700\" fill=\"#7C3AED\">상태 점검</text></g><path d=\"M162 224V244M438 224V244M749 224V244\" stroke=\"#C4B5FD\"/><path d=\"M936 234H953V78H938\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" marker-end=\"url(#arrow-purple)\"/><path d=\"M953 159H938\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" marker-end=\"url(#arrow-purple)\"/></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "부하분산의 4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "부하분산 알고리즘",
+              "text": "RR의 순차 분배·WRR의 가중치별 분배·LC의 최소 연결 서버 선택·Hash의 키 기반 분배 적용 및 연결별 처리 비용 차이에 따른 부하 편차 고려"
+            },
+            {
+              "label": "가상 IP와 전달 방식",
+              "text": "VIP로 수신한 요청을 NAT 방식의 주소 변환 또는 DSR 방식의 서버 직접 응답으로 처리하며 DSR 적용 시 서버의 VIP 설정 및 ARP 응답 억제 고려"
+            },
+            {
+              "label": "헬스 체크",
+              "text": "TCP 3단계 연결 수립으로 서비스 포트의 접속 가능 여부를 확인하고 연속 실패 시 서버 풀에서 제외하되 응용 로직 장애 탐지를 위한 HTTP 응답 검증 병행"
+            },
+            {
+              "label": "큐잉과 QoS",
+              "text": "서비스별 트래픽 분류 후 우선순위 큐잉·대역폭 제한으로 주요 요청의 지연을 제어하며 엄격한 우선순위 적용 시 저순위 트래픽의 기아 현상 고려"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "L7 콘텐츠 분석",
+              "text": "DPI 기반 HTTP 헤더·본문 분석 시 암호화 구간의 TLS 종료 지점과 복호화 처리 비용 고려"
+            },
+            {
+              "label": "장비 이중화",
+              "text": "부하분산 장비 간 VIP 인계 및 연결 상태 동기화 구성과 장애 전환 시 기존 세션 유지 여부 검증"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "III. 실전 암기 및 L4·L7 비교",
+      "subtitle": "계층별 분산 기준과 서비스 특성에 따른 적용 전략",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "부 · 가 · 헬 · 큐",
+          "note": "부하분산 알고리즘의 서버 선택 · 가상 IP의 트래픽 전달 · 헬스 체크의 장애 서버 격리 · 큐잉 기반 QoS의 서비스 우선순위 제어",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "L4 스위치와 L7 스위치 비교",
+          "columns": [
+            {
+              "title": "비교 항목",
+              "weight": 0.9
+            },
+            {
+              "title": "L4 스위치",
+              "weight": 1.2
+            },
+            {
+              "title": "L7 스위치",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "서버 선택 기준",
+              "출발지·목적지 IP와 포트 및 전송 프로토콜",
+              "HTTP 호스트·경로·헤더·쿠키 정보"
+            ],
+            [
+              "부하분산 처리 단위",
+              "TCP 연결 또는 UDP 흐름 단위 분배",
+              "응용 프로토콜 해석에 따른 요청 단위 분배"
+            ],
+            [
+              "암호화 트래픽 처리",
+              "TLS 복호화 없이 연결 정보 기반 전달",
+              "TLS 종료 및 SSL 오프로딩을 통한 콘텐츠 분석"
+            ],
+            [
+              "주요 성능 측정 지표",
+              "초당 신규 연결 수·동시 연결 수·처리량",
+              "초당 요청 수·TLS 처리량·요청 응답시간"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용 및 운영 리스크",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "대규모 TCP 연결 처리에는 L4, URL 경로별 마이크로서비스 분기에는 L7 적용 후 부하 시험을 통한 서버별 요청 편차와 상위 99백분위 응답시간 검증"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "세션 고정에 따른 특정 서버의 부하 집중과 TLS 종료 지점의 연산 병목을 고려한 세션 저장소 외부화 및 암복호화 처리 용량 산정"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "핵심 정리 · L4의 연결 기반 분산과 L7의 콘텐츠 기반 분산 구별 및 전달 경로·장애 감시·서비스 품질의 통합 설계"
+}
