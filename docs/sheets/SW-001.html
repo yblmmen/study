@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta name="studycard-build" content="sc6-SW-001-124d6sd-10585"><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>데메테르의 법칙(Law of Demeter)</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #0F172A;
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#4F46E5,#4338CA);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #4F46E5; color: #FFFFFF; }
+  .b-cat { background: rgba(255,255,255,0.12); color: #E2E8F0; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #0D9488; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #38BDF8;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #CBD5E1;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #4F46E5;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #4F46E5;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #4F46E5; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4F46E5;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #4F46E5;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #4F46E5;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">SW</span><span class="badge b-cat">SW · 소프트웨어공학</span></div><div class="badge-group"><span class="badge b-imp">중요도: 심화</span><span class="badge b-diff">난이도: 하</span></div></div><h1 class="hero-title">데메테르의 법칙(Law of Demeter)</h1><div class="hero-eng">Law of Demeter</div><div class="hero-sub">최소지식의 원칙에 기반한 객체 간 결합도 완화</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">데메테르의 법칙 개요 및 핵심 정의</h2><div class="tier-sub">객체의 내부 구조 노출을 최소화하는 객체지향 설계 원칙</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">객체의 메서드가 자신과 직접적인 관계를 맺는 객체에만 메시지를 전달하도록 제한하여 타 객체의 내부 구조에 대한 의존성을 줄이고 변경 영향의 전파를 최소화하는 객체지향 설계 원칙</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">객체 탐색을 위한 연쇄 호출로 내부 자료구조 변경이 호출자까지 전파되는 유지보수 문제</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">객체의 상태와 행위에 대한 책임을 해당 객체에 집중하여 정보 은닉과 모듈 독립성 강화</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>적용 범위 및 설계 품질 지표</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">적용 전제</div><div class="col-text">메서드별 메시지 수신 객체의 획득 경로를 기준으로 직접 협력 관계와 간접 탐색 관계를 구분</div></div><div class="col-card col-b"><div class="col-label">품질 평가</div><div class="col-text">클래스 간 결합도인 CBO와 변경 시 수정 대상 클래스 수를 병행 측정하여 설계 개선 효과 평가</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">메시지 전달 범위와 핵심 기술요소</h2><div class="tier-sub">메서드 관점의 직접 협력 객체 선정 기준</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>데메테르의 법칙(Law of Demeter)</div><div class="diag-canvas"><svg viewBox="0 0 980 265" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#0D9488"/></marker><marker id="arrow-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#64748B"/></marker></defs><rect x="1" y="1" width="978" height="263" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/><rect x="12" y="12" width="175" height="199" rx="10" fill="#EFF6FF" stroke="#93C5FD"/><rect x="201" y="12" width="374" height="199" rx="10" fill="#ECFDF5" stroke="#6EE7B7"/><rect x="595" y="12" width="373" height="199" rx="10" fill="#F5F3FF" stroke="#C4B5FD"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle"><text x="99.5" y="34" font-size="14" font-weight="700" fill="#2563EB">호출 주체</text><text x="388" y="34" font-size="14" font-weight="700" fill="#0D9488">직접 협력 영역 · 메시지 전달 허용</text><text x="781.5" y="34" font-size="14" font-weight="700" fill="#7C3AED">간접 참조 영역 · 호출자의 직접 탐색 제한</text></g><path d="M585 17 V207" stroke="#D97706" stroke-width="2" stroke-dasharray="5 4"/><ellipse cx="99.5" cy="118" rx="76" ry="39" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle"><text x="99.5" y="114" font-size="15" font-weight="700" fill="#0F172A">호출 객체</text><text x="99.5" y="133" font-size="11" fill="#475569">현재 메서드 실행 주체</text></g><g fill="none" stroke="#0D9488" stroke-width="1.7" stroke-linejoin="round"><path d="M175.5 118 H225 V60 H267" marker-end="url(#arrow-teal)"/><path d="M225 99 H267" marker-end="url(#arrow-teal)"/><path d="M225 118 V138 H267" marker-end="url(#arrow-teal)"/><path d="M225 138 V177 H267" marker-end="url(#arrow-teal)"/></g><circle cx="225" cy="118" r="3" fill="#0D9488"/><g font-family="'Noto Sans KR', sans-serif" font-size="11" text-anchor="middle" fill="#0D9488"><text x="246" y="55">호출</text><text x="246" y="94">호출</text><text x="246" y="133">위임</text><text x="246" y="172">호출</text></g><g fill="#FFFFFF" stroke="#6EE7B7"><rect x="269" y="44" width="289" height="32" rx="6"/><rect x="269" y="83" width="289" height="32" rx="6"/><rect x="269" y="122" width="289" height="32" rx="6" stroke="#0D9488" stroke-width="1.5"/><rect x="269" y="161" width="289" height="32" rx="6"/></g><g font-family="'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#0F172A"><text x="281" y="65">자신 객체</text><text x="281" y="104">신규 생성 객체</text><text x="281" y="143">매개변수 객체</text><text x="281" y="182">필드 참조 객체</text></g><g font-family="'Noto Sans KR', sans-serif" font-size="11.5" fill="#475569"><text x="393" y="65">자신의 다른 메서드</text><text x="393" y="104">메서드 내부 생성 객체</text><text x="393" y="143">인자로 전달받은 주문</text><text x="393" y="182">인스턴스 필드 보유 객체</text></g><rect x="614" y="48" width="335" height="47" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle"><text x="781.5" y="66" font-size="13" font-weight="700" fill="#DC2626">위반 사례 · 기차 충돌 패턴</text><text x="781.5" y="84" font-size="12" fill="#475569">주문.get고객().get주소().get우편번호()</text></g><g fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="5 4"><path d="M558 138 H628" marker-end="url(#arrow-gray)"/><path d="M759 138 H812" marker-end="url(#arrow-gray)"/></g><rect x="573" y="113" width="40" height="18" rx="4" fill="#FFFFFF"/><g font-family="'Noto Sans KR', sans-serif" font-size="11" fill="#475569" text-anchor="middle"><text x="593" y="126">보유</text><text x="785.5" y="130">보유</text></g><rect x="630" y="112" width="129" height="52" rx="7" fill="#FFFFFF" stroke="#C4B5FD"/><rect x="814" y="112" width="135" height="52" rx="7" fill="#FFFFFF" stroke="#C4B5FD"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle"><text x="694.5" y="133" font-size="13" font-weight="700" fill="#7C3AED">고객 객체</text><text x="694.5" y="151" font-size="11" fill="#475569">주문이 보유한 고객</text><text x="881.5" y="133" font-size="13" font-weight="700" fill="#7C3AED">주소 객체</text><text x="881.5" y="151" font-size="11" fill="#475569">고객이 보유한 주소</text><text x="781.5" y="190" font-size="12" fill="#7C3AED">객체 내부 구조 노출 및 변경 영향 전파</text></g><rect x="12" y="220" width="956" height="33" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/><g font-family="'Noto Sans KR', sans-serif" font-size="12"><text x="27" y="241" font-weight="700" fill="#0D9488">준수 사례</text><text x="102" y="241" fill="#0F172A">주문.배송지우편번호조회()</text><path d="M288 227 V246" stroke="#CBD5E1"/><text x="306" y="241" fill="#475569">주문 객체에 조회 책임 위임</text><path d="M485 227 V246" stroke="#CBD5E1"/><text x="503" y="241" font-weight="700" fill="#2563EB">암기법</text><text x="555" y="241" fill="#0F172A">신 · 규 · 매 · 필</text><path d="M666 227 V246" stroke="#CBD5E1"/></g><path d="M684 237 H710" stroke="#0D9488" stroke-width="1.7" marker-end="url(#arrow-teal)"/><text x="718" y="241" font-family="'Noto Sans KR', sans-serif" font-size="11" fill="#475569">메시지 전달</text><path d="M815 237 H841" stroke="#64748B" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-gray)"/><text x="849" y="241" font-family="'Noto Sans KR', sans-serif" font-size="11" fill="#475569">객체 보유 관계</text></svg></div><div class="diag-footnote">위반 판별 기준은 메시지 수신 객체의 획득 경로와 내부 구조 노출 여부 · 책임 위임을 통한 결합도 완화 및 변경 영향 최소화</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>메시지 전달을 허용하는 4대 객체 유형</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">자신 객체</span></div><div class="grid-item-body">현재 메서드를 실행하는 객체 자신의 다른 메서드를 직접 호출하여 내부 행위를 조합하되 반환 객체의 내부 구조를 탐색하는 후속 호출은 별도 검토</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">신규 생성 객체</span></div><div class="grid-item-body">현재 메서드 내부에서 직접 생성한 객체에 메시지를 전달하여 지역적 협력 관계를 구성하되 다른 객체에서 반환받은 참조와 구분</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">매개변수 객체</span></div><div class="grid-item-body">현재 메서드의 인자로 전달받은 객체의 공개 행위를 직접 호출하되 해당 객체의 접근자가 반환한 하위 객체에 대한 연쇄 호출은 제한</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">필드 참조 객체</span></div><div class="grid-item-body">현재 객체가 인스턴스 필드로 직접 보유한 객체에 메시지를 전달하되 해당 협력 객체가 보유한 또 다른 객체까지의 탐색은 제한</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계 및 코드 검토 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">연쇄 호출 판별</div><div class="col-text">점 연산자 개수보다 메시지 수신 객체의 정체성과 내부 구조 노출 여부를 기준으로 위반 판별</div></div><div class="col-card col-b"><div class="col-label">책임 배치 기준</div><div class="col-text">상태 조회 후 외부에서 판단하는 로직을 상태 소유 객체의 행위로 이전하는 Tell Don&#39;t Ask 적용</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">실전 암기 및 리팩터링 적용</h2><div class="tier-sub">기차 충돌 패턴 식별과 객체 책임 재배치</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">신 · 규 · 매 · 필</div><div class="mem-note">신은 자신 객체, 규는 신규 생성 객체, 매는 매개변수 객체, 필은 필드 참조 객체로 메서드가 직접 메시지를 전달할 수 있는 네 가지 협력 대상</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>기차 충돌 패턴과 책임 위임 구조 비교</div><table class="cmp-table"><thead><tr><th>비교 기준</th><th>기차 충돌 패턴</th><th>데메테르의 법칙 적용</th></tr></thead><tbody><tr class=""><td class="col-key">메시지 전달 경로</td><td class="">주문 → 고객 → 주소 → 우편번호 탐색</td><td class="">주문 객체에 배송지 우편번호 조회 요청</td></tr><tr class="striped"><td class="col-key">내부 구조 의존성</td><td class="">호출자의 고객·주소 객체 구조 인지</td><td class="">주문 객체의 공개 인터페이스에 의존</td></tr><tr class=""><td class="col-key">변경 영향 범위</td><td class="">주소 구조 변경 시 다수 호출자 수정</td><td class="">주소 탐색을 담당하는 객체 내부로 수정 범위 축소</td></tr><tr class="striped"><td class="col-key">결합도 검증 지표</td><td class="">호출 클래스의 다중 협력 클래스 참조</td><td class="">호출 클래스의 CBO 감소 여부 측정</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>실무 적용 및 품질 검증</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">정적 분석으로 접근자 연쇄 호출 후보를 추출하고 책임 이전 전후의 CBO와 단위 테스트에 필요한 모의 객체 수를 비교하여 개선 효과 검증</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">과도한 전달 메서드 추가에 따른 인터페이스 비대화에 유의하고 동일 객체를 반환하는 유창한 인터페이스의 연쇄 호출은 위반 판정에서 구분</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>핵심 논점 · 직접 협력 객체로 메시지 전달 범위 제한 → 내부 구조 의존성 축소 → 변경 영향 최소화</span><span class="footer-right">TECH NOTE 013</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>
