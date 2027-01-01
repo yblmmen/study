@@ -1,0 +1,282 @@
+{
+  "schema_version": "4.2",
+  "topic": "프라이버시 강화 기술(PETs)",
+  "domain_code": "SEC",
+  "domain_name": "보안",
+  "category": "SEC · 보안",
+  "english_title": "Privacy-Enhancing Technologies (PETs)",
+  "subtitle": "데이터 활용성과 개인정보 보호의 수학적·암호학적 양립 체계",
+  "importance": "심화",
+  "difficulty": "중",
+  "note_id": "005",
+  "sections": [
+    {
+      "title": "I. 개요 및 핵심 정의",
+      "subtitle": "개인정보 노출을 수학적·암호학적으로 억제하면서 데이터 분석 가치를 보존하는 기술",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "개인정보의 수집·저장·처리·공유 전 주기에서 원본 노출과 재식별 위험을 암호학적·통계적 기법으로 차단하고 데이터 분석·AI 학습의 유용성을 동시 확보하는 기술 체계",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "AI 초거대 학습 및 이종 데이터 결합 확대에 따른 재식별·추론 공격 증가와 규제 강화 대응"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "원본 개인정보 미노출 상태의 연산·검증·공유 구현으로 프라이버시 보호와 데이터 유용성 양립 달성"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "적용 전제 및 설계 목표",
+          "items": [
+            {
+              "label": "적용 전제",
+              "text": "데이터 생명주기별 위협 모델(재식별·멤버십 추론·속성 추론) 식별, 법적 가명·익명 기준 준수 및 신뢰 경계 정의"
+            },
+            {
+              "label": "설계 목표",
+              "text": "개인정보 노출 확률의 수학적 상한(ε) 통제, 연산 지연·통신 오버헤드 최소화 및 모델 정확도 손실 허용 범위 내 유지"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "II. 핵심 기술요소 및 설계 고려사항",
+      "subtitle": "암호·통계·분산학습·데이터합성 관점의 4대 핵심 보호 메커니즘과 아키텍처 기준",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "프라이버시 강화 기술(PETs) 신뢰 경계 구조",
+          "panels": [
+            {
+              "title": "7대 핵심 PETs 신뢰 경계별 분류 및 결합",
+              "kind": "partition",
+              "diagram_type": "trust_boundary",
+              "nodes": [
+                {
+                  "id": "deid",
+                  "title": "비식별처리",
+                  "detail": "가명·익명 처리 및 k·l·t 적용",
+                  "shape": "box",
+                  "tone": "gray",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "데이터 변형 영역"
+                },
+                {
+                  "id": "syn",
+                  "title": "재현데이터",
+                  "detail": "통계·생성형 모방 합성데이터 구축",
+                  "shape": "cylinder",
+                  "tone": "teal",
+                  "tier": 1,
+                  "lane": 0,
+                  "group": "데이터 변형 영역"
+                },
+                {
+                  "id": "dp",
+                  "title": "차등정보보호(DP)",
+                  "detail": "노이즈 주입·ε 예산 노출상한 통제",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 2,
+                  "lane": 0,
+                  "group": "데이터 변형 영역"
+                },
+                {
+                  "id": "he",
+                  "title": "동형암호(HE)",
+                  "detail": "암호문 직접 연산·평문 노출 차단",
+                  "shape": "box",
+                  "tone": "purple",
+                  "tier": 0,
+                  "lane": 1,
+                  "group": "암호 연산 영역"
+                },
+                {
+                  "id": "pqc",
+                  "title": "양자내성암호(PQC)",
+                  "detail": "격자 기반 양자 해독 위협 대응",
+                  "shape": "box",
+                  "tone": "purple",
+                  "tier": 1,
+                  "lane": 1,
+                  "group": "암호 연산 영역"
+                },
+                {
+                  "id": "fl",
+                  "title": "연합학습(FL)",
+                  "detail": "원본 로컬 유지·모델 기울기 집계",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 0,
+                  "lane": 2,
+                  "group": "분산·증명 영역"
+                },
+                {
+                  "id": "zkp",
+                  "title": "영지식증명(ZKP)",
+                  "detail": "비밀 미공개·참/거짓 정합성 검증",
+                  "shape": "diamond",
+                  "tone": "teal",
+                  "tier": 1,
+                  "lane": 2,
+                  "group": "분산·증명 영역"
+                }
+              ],
+              "edges": [
+                {
+                  "from_id": "fl",
+                  "to_id": "dp",
+                  "label": "노이즈",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "blue",
+                  "role": "support_flow"
+                },
+                {
+                  "from_id": "fl",
+                  "to_id": "he",
+                  "label": "암호집계",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "purple",
+                  "role": "support_flow"
+                }
+              ],
+              "note": "비·차·동·양·연·재·영 7대 기술을 노출 억제 신뢰 경계별로 구분하고 FL·DP·HE 다중 결합 반영",
+              "visual_data": {
+                "equation": "",
+                "equation_caption": "",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "원본 노출 억제와 데이터 유용성 양립을 위한 신뢰 경계별 PETs 분류 및 다중 결합 체계",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 288\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrow-purple\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1.5 L 8.5 5 L 0 8.5 z\" fill=\"#7C3AED\"/></marker></defs><rect x=\"0\" y=\"0\" width=\"980\" height=\"288\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"1\"/><text x=\"20\" y=\"26\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"13.5\" font-weight=\"700\" fill=\"#0F172A\">프라이버시 강화 기술(PETs) 신뢰 경계별 보호 아키텍처</text><rect x=\"742\" y=\"9\" width=\"220\" height=\"24\" rx=\"12\" fill=\"#0F172A\"/><text x=\"852\" y=\"25\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#FFFFFF\">암기 두음: 비·차·동·양·연·재·영</text><rect x=\"18\" y=\"42\" width=\"288\" height=\"186\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#93C5FD\" stroke-width=\"1.4\" stroke-dasharray=\"5,3\"/><path d=\"M 18 50 Q 18 42 26 42 H 298 Q 306 42 306 50 V 70 H 18 Z\" fill=\"#EFF6FF\"/><path d=\"M 34 49 L 40 51.5 L 40 56 Q 40 60 34 62 Q 28 60 28 56 L 28 51.5 Z\" fill=\"#2563EB\"/><text x=\"46\" y=\"60\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1D4ED8\">1. 데이터 변형 경계</text><text x=\"295\" y=\"60\" text-anchor=\"end\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#2563EB\">비식별·통계 노이즈</text><rect x=\"30\" y=\"79\" width=\"264\" height=\"38\" rx=\"6\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"1\"/><rect x=\"30\" y=\"79\" width=\"4\" height=\"38\" rx=\"2\" fill=\"#64748B\"/><rect x=\"42\" y=\"88\" width=\"22\" height=\"20\" rx=\"4\" fill=\"#E2E8F0\"/><text x=\"53\" y=\"102\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">비</text><text x=\"72\" y=\"96\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0F172A\">비식별처리 (가명·익명화)</text><text x=\"72\" y=\"111\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">k-익명·l-다양·t-근접 모델 적용</text><rect x=\"30\" y=\"124\" width=\"264\" height=\"38\" rx=\"6\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\" stroke-width=\"1\"/><rect x=\"30\" y=\"124\" width=\"4\" height=\"38\" rx=\"2\" fill=\"#0D9488\"/><rect x=\"42\" y=\"133\" width=\"22\" height=\"20\" rx=\"4\" fill=\"#CCFBF1\"/><text x=\"53\" y=\"147\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#0F766E\">재</text><text x=\"72\" y=\"141\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0F172A\">재현데이터 (합성데이터)</text><text x=\"72\" y=\"156\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">통계·생성형 모방 데이터 연계</text><rect x=\"30\" y=\"169\" width=\"264\" height=\"38\" rx=\"6\" fill=\"#EFF6FF\" stroke=\"#60A5FA\" stroke-width=\"1\"/><rect x=\"30\" y=\"169\" width=\"4\" height=\"38\" rx=\"2\" fill=\"#2563EB\"/><rect x=\"42\" y=\"178\" width=\"22\" height=\"20\" rx=\"4\" fill=\"#DBEAFE\"/><text x=\"53\" y=\"192\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1D4ED8\">차</text><text x=\"72\" y=\"186\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0F172A\">차등정보보호 (DP)</text><text x=\"72\" y=\"201\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">노이즈 주입·ε 예산 노출 상한 통제</text><text x=\"162\" y=\"221\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#64748B\">주의: 재식별 위험·모드 붕괴·예산 소진</text><rect x=\"346\" y=\"42\" width=\"274\" height=\"186\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#C4B5FD\" stroke-width=\"1.4\" stroke-dasharray=\"5,3\"/><path d=\"M 346 50 Q 346 42 354 42 H 612 Q 620 42 620 50 V 70 H 346 Z\" fill=\"#F5F3FF\"/><rect x=\"356\" y=\"54\" width=\"11\" height=\"8\" rx=\"1.5\" fill=\"#7C3AED\"/><path d=\"M 358.5 54 V 51.5 A 3 3 0 0 1 364.5 51.5 V 54\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"1.6\"/><text x=\"374\" y=\"60\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#6D28D9\">2. 암호 연산 경계</text><text x=\"609\" y=\"60\" text-anchor=\"end\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#7C3AED\">평문 미노출</text><rect x=\"358\" y=\"81\" width=\"250\" height=\"54\" rx=\"6\" fill=\"#F5F3FF\" stroke=\"#A78BFA\" stroke-width=\"1\"/><rect x=\"358\" y=\"81\" width=\"4\" height=\"54\" rx=\"2\" fill=\"#7C3AED\"/><rect x=\"370\" y=\"90\" width=\"22\" height=\"20\" rx=\"4\" fill=\"#EDE9FE\"/><text x=\"381\" y=\"104\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#6D28D9\">동</text><text x=\"398\" y=\"104\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F172A\">동형암호 (HE)</text><rect x=\"544\" y=\"91\" width=\"54\" height=\"18\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"#C4B5FD\" stroke-width=\"1\"/><text x=\"571\" y=\"103.5\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#6D28D9\">평문 차단</text><text x=\"370\" y=\"125\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">BFV·BGV·CKKS 암호문 직접 연산</text><rect x=\"358\" y=\"147\" width=\"250\" height=\"54\" rx=\"6\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\" stroke-width=\"1\"/><rect x=\"358\" y=\"147\" width=\"4\" height=\"54\" rx=\"2\" fill=\"#7C3AED\"/><rect x=\"370\" y=\"156\" width=\"22\" height=\"20\" rx=\"4\" fill=\"#EDE9FE\"/><text x=\"381\" y=\"170\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#6D28D9\">양</text><text x=\"398\" y=\"170\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F172A\">양자내성암호 (PQC)</text><rect x=\"544\" y=\"157\" width=\"54\" height=\"18\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"#C4B5FD\" stroke-width=\"1\"/><text x=\"571\" y=\"169.5\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#6D28D9\">내성 확보</text><text x=\"370\" y=\"191\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">격자 기반 양자 해독 위협 대응</text><text x=\"483\" y=\"221\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#64748B\">주의: 부트스트래핑 지연·키 크기 오버헤드</text><rect x=\"676\" y=\"42\" width=\"286\" height=\"186\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#6EE7B7\" stroke-width=\"1.4\" stroke-dasharray=\"5,3\"/><path d=\"M 676 50 Q 676 42 684 42 H 954 Q 962 42 962 50 V 70 H 676 Z\" fill=\"#ECFDF5\"/><circle cx=\"689\" cy=\"52\" r=\"2.2\" fill=\"#0D9488\"/><circle cx=\"697\" cy=\"52\" r=\"2.2\" fill=\"#0D9488\"/><circle cx=\"693\" cy=\"59\" r=\"2.2\" fill=\"#0D9488\"/><line x1=\"689\" y1=\"52\" x2=\"693\" y2=\"59\" stroke=\"#0D9488\" stroke-width=\"1.2\"/><line x1=\"697\" y1=\"52\" x2=\"693\" y2=\"59\" stroke=\"#0D9488\" stroke-width=\"1.2\"/><text x=\"705\" y=\"60\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F766E\">3. 분산·증명 경계</text><text x=\"951\" y=\"60\" text-anchor=\"end\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#0D9488\">원본 미반출</text><rect x=\"688\" y=\"81\" width=\"262\" height=\"54\" rx=\"6\" fill=\"#EFF6FF\" stroke=\"#60A5FA\" stroke-width=\"1\"/><rect x=\"688\" y=\"81\" width=\"4\" height=\"54\" rx=\"2\" fill=\"#2563EB\"/><rect x=\"700\" y=\"90\" width=\"22\" height=\"20\" rx=\"4\" fill=\"#DBEAFE\"/><text x=\"711\" y=\"104\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1D4ED8\">연</text><text x=\"728\" y=\"104\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F172A\">연합학습 (FL)</text><rect x=\"876\" y=\"91\" width=\"64\" height=\"18\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"#93C5FD\" stroke-width=\"1\"/><text x=\"908\" y=\"103.5\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#1D4ED8\">원본 미집중</text><text x=\"700\" y=\"125\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">원본 로컬 유지·기울기 집계(FedAvg)</text><rect x=\"688\" y=\"147\" width=\"262\" height=\"54\" rx=\"6\" fill=\"#ECFDF5\" stroke=\"#34D399\" stroke-width=\"1\"/><rect x=\"688\" y=\"147\" width=\"4\" height=\"54\" rx=\"2\" fill=\"#059669\"/><rect x=\"700\" y=\"156\" width=\"22\" height=\"20\" rx=\"4\" fill=\"#D1FAE5\"/><text x=\"711\" y=\"170\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#047857\">영</text><text x=\"728\" y=\"170\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F172A\">영지식증명 (ZKP)</text><rect x=\"876\" y=\"157\" width=\"64\" height=\"18\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"#6EE7B7\" stroke-width=\"1\"/><text x=\"908\" y=\"169.5\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#047857\">무지식 검증</text><text x=\"700\" y=\"191\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">zk-SNARK/STARK · 비밀값 미공개 증명</text><text x=\"819\" y=\"221\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#64748B\">주의: 기울기 역추론·Non-IID·증명 비용</text><line x1=\"676\" y1=\"108\" x2=\"622\" y2=\"108\" stroke=\"#7C3AED\" stroke-width=\"1.6\" stroke-dasharray=\"4,3\" marker-end=\"url(#arrow-purple)\"/><rect x=\"622\" y=\"88\" width=\"52\" height=\"16\" rx=\"8\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\" stroke-width=\"1\"/><text x=\"648\" y=\"99.5\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#6D28D9\">암호집계</text><rect x=\"18\" y=\"238\" width=\"944\" height=\"38\" rx=\"7\" fill=\"#F1F5F9\" stroke=\"#CBD5E1\" stroke-width=\"1\"/><rect x=\"28\" y=\"247\" width=\"84\" height=\"20\" rx=\"4\" fill=\"#0F172A\"/><text x=\"70\" y=\"261\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#FFFFFF\">다중 결합 전략</text><rect x=\"122\" y=\"247\" width=\"176\" height=\"20\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#93C5FD\" stroke-width=\"1\"/><text x=\"210\" y=\"261\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#1D4ED8\">FL + DP · 기울기 노이즈 결합</text><rect x=\"308\" y=\"247\" width=\"176\" height=\"20\" rx=\"10\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\" stroke-width=\"1\"/><text x=\"396\" y=\"261\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#6D28D9\">FL + HE · 암호문 집계 결합</text><line x1=\"498\" y1=\"246\" x2=\"498\" y2=\"268\" stroke=\"#CBD5E1\" stroke-width=\"1\"/><circle cx=\"513\" cy=\"257\" r=\"4\" fill=\"#0D9488\"/><text x=\"524\" y=\"261\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"500\" fill=\"#334155\">검증 지표: k-익명성 · ε 예산 · 정확도 손실 · 재식별 성공률</text><rect x=\"850\" y=\"247\" width=\"100\" height=\"20\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\" stroke-width=\"1\"/><text x=\"900\" y=\"261\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">보호·유용성 양립</text></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "차등정보보호(DP)",
+              "text": "질의 결과·기울기에 라플라스·가우시안 노이즈를 주입해 단일 레코드 유무 식별 확률을 e^ε 이하로 제한, 프라이버시 예산(ε) 누적 소진 및 유용성 저하 상충 관리"
+            },
+            {
+              "label": "동형암호(HE)",
+              "text": "복호화 없이 암호문 상태에서 덧셈·곱셈 연산을 직접 수행해 원본 노출을 차단하는 기법(BFV·BGV·CKKS), 부트스트래핑 연산 지연과 암호문 크기 팽창 한계 수반"
+            },
+            {
+              "label": "연합학습(FL)",
+              "text": "원본 데이터를 로컬 단말·기관에 유지한 채 모델 파라미터·그래디언트만 중앙 집계(FedAvg)해 학습 수행, 기울기 역추론 공격·Non-IID 데이터 편향 완화 대책 병행"
+            },
+            {
+              "label": "영지식증명(ZKP)",
+              "text": "비밀 정보 공개 없이 명제의 참·거짓만 증명(zk-SNARK·zk-STARK)하며 완전성·건전성·영지식성 확보, zk-SNARK의 신뢰 설정 의존성과 증명 생성 연산 부담 고려"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "기술 선택 기준",
+              "text": "연산 위치·신뢰 모델·지연 허용치에 따른 단일 기법 적용 및 DP·FL·HE 다중 결합 아키텍처 선정"
+            },
+            {
+              "label": "검증 지표·위험",
+              "text": "k-익명성·ε 예산·정확도 손실·재식별 공격 성공률의 정량 계측 및 파라미터 오설정 위험 통제"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "III. 암기 두음·기술 비교·실무 적용",
+      "subtitle": "7대 프라이버시 강화 기술의 두음 암기, 핵심 특성 비교 및 실무 도입 시 유의사항",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "비 · 차 · 동 · 양 · 연 · 재 · 영",
+          "note": "비식별처리(가명·익명화) · 차등정보보호(DP) · 동형암호(HE) · 양자내성암호(PQC) · 연합학습(FL) · 재현데이터(합성데이터) · 영지식증명(ZKP)의 7대 PETs 기술 영역 구분",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "주요 PETs 기술 특성 및 적용 관점 비교",
+          "columns": [
+            {
+              "title": "기술 구분",
+              "weight": 0.9
+            },
+            {
+              "title": "보호 메커니즘",
+              "weight": 1.2
+            },
+            {
+              "title": "유용성·성능 특성",
+              "weight": 1.2
+            },
+            {
+              "title": "주요 한계",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "비식별·재현데이터",
+              "가명·익명 처리(k·l·t) 및 통계·생성형 모방",
+              "기존 분석·학습 파이프라인 즉시 연계 활용",
+              "준식별자 결합 재식별·모드 붕괴 위험"
+            ],
+            [
+              "차등정보보호(DP)",
+              "통계 질의·기울기 대상 보정 노이즈 주입",
+              "수학적 노출 상한(ε) 보장·경량 연산 특성",
+              "누적 질의 시 예산 소진·소수 집단 왜곡"
+            ],
+            [
+              "동형·양자내성암호",
+              "암호문 직접 연산(HE)·격자 기반 내성(PQC)",
+              "연산 중 평문 미노출·양자 해독 위협 대응",
+              "연산·키 크기 오버헤드 및 부트스트래핑 지연"
+            ],
+            [
+              "연합학습·ZKP",
+              "로컬 모델 집계(FL)·정보 미공개 증명(ZKP)",
+              "원본 중앙 집중 배제·검증 시 비밀값 은닉",
+              "기울기 역추론·Non-IID·증명 생성 비용"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용 및 운영 리스크",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "데이터 가명정보 결합(전문기관)·금융 사기 탐지 연합학습·의료 합성데이터 구축 등에 적용, ε 예산 감사·재식별 모의공격·법적 적정성 검토 정례 수행"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "과도한 노이즈·암호화에 따른 분석 정밀도 급락과 지연 증가, 다중 PETs 조합 시 보안 가정 불일치·키 수명주기 관리 실패·규제 해석 격차 상존"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "SEC · 보안 · 프라이버시 강화 기술(PETs) · 정보관리기술사 핵심 서브노트"
+}

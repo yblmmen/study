@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>프라이버시 강화 기술(PETs)</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #0F172A;
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#0F766E,#115E59);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #0F766E; color: #FFFFFF; }
+  .b-cat { background: rgba(255,255,255,0.12); color: #E2E8F0; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #0284C7; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #38BDF8;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #CBD5E1;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #0F766E;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #0F766E;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #0F766E; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0F766E;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #0F766E;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #0F766E;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">SEC</span><span class="badge b-cat">SEC · 보안</span></div><div class="badge-group"><span class="badge b-imp">중요도: 심화</span><span class="badge b-diff">난이도: 중</span></div></div><h1 class="hero-title">프라이버시 강화 기술(PETs)</h1><div class="hero-eng">Privacy-Enhancing Technologies (PETs)</div><div class="hero-sub">데이터 활용성과 개인정보 보호의 수학적·암호학적 양립 체계</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">I. 개요 및 핵심 정의</h2><div class="tier-sub">개인정보 노출을 수학적·암호학적으로 억제하면서 데이터 분석 가치를 보존하는 기술</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">개인정보의 수집·저장·처리·공유 전 주기에서 원본 노출과 재식별 위험을 암호학적·통계적 기법으로 차단하고 데이터 분석·AI 학습의 유용성을 동시 확보하는 기술 체계</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">AI 초거대 학습 및 이종 데이터 결합 확대에 따른 재식별·추론 공격 증가와 규제 강화 대응</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">원본 개인정보 미노출 상태의 연산·검증·공유 구현으로 프라이버시 보호와 데이터 유용성 양립 달성</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>적용 전제 및 설계 목표</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">적용 전제</div><div class="col-text">데이터 생명주기별 위협 모델(재식별·멤버십 추론·속성 추론) 식별, 법적 가명·익명 기준 준수 및 신뢰 경계 정의</div></div><div class="col-card col-b"><div class="col-label">설계 목표</div><div class="col-text">개인정보 노출 확률의 수학적 상한(ε) 통제, 연산 지연·통신 오버헤드 최소화 및 모델 정확도 손실 허용 범위 내 유지</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">II. 핵심 기술요소 및 설계 고려사항</h2><div class="tier-sub">암호·통계·분산학습·데이터합성 관점의 4대 핵심 보호 메커니즘과 아키텍처 기준</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>프라이버시 강화 기술(PETs) 신뢰 경계 구조</div><div class="diag-canvas"><svg viewBox="0 0 980 288" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7C3AED"/></marker></defs><rect x="0" y="0" width="980" height="288" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/><text x="20" y="26" font-family="'Noto Sans KR', sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">프라이버시 강화 기술(PETs) 신뢰 경계별 보호 아키텍처</text><rect x="742" y="9" width="220" height="24" rx="12" fill="#0F172A"/><text x="852" y="25" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">암기 두음: 비·차·동·양·연·재·영</text><rect x="18" y="42" width="288" height="186" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.4" stroke-dasharray="5,3"/><path d="M 18 50 Q 18 42 26 42 H 298 Q 306 42 306 50 V 70 H 18 Z" fill="#EFF6FF"/><path d="M 34 49 L 40 51.5 L 40 56 Q 40 60 34 62 Q 28 60 28 56 L 28 51.5 Z" fill="#2563EB"/><text x="46" y="60" font-family="'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#1D4ED8">1. 데이터 변형 경계</text><text x="295" y="60" text-anchor="end" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="600" fill="#2563EB">비식별·통계 노이즈</text><rect x="30" y="79" width="264" height="38" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/><rect x="30" y="79" width="4" height="38" rx="2" fill="#64748B"/><rect x="42" y="88" width="22" height="20" rx="4" fill="#E2E8F0"/><text x="53" y="102" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="11" font-weight="700" fill="#334155">비</text><text x="72" y="96" font-family="'Noto Sans KR', sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">비식별처리 (가명·익명화)</text><text x="72" y="111" font-family="'Noto Sans KR', sans-serif" font-size="10.5" fill="#475569">k-익명·l-다양·t-근접 모델 적용</text><rect x="30" y="124" width="264" height="38" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/><rect x="30" y="124" width="4" height="38" rx="2" fill="#0D9488"/><rect x="42" y="133" width="22" height="20" rx="4" fill="#CCFBF1"/><text x="53" y="147" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="11" font-weight="700" fill="#0F766E">재</text><text x="72" y="141" font-family="'Noto Sans KR', sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">재현데이터 (합성데이터)</text><text x="72" y="156" font-family="'Noto Sans KR', sans-serif" font-size="10.5" fill="#475569">통계·생성형 모방 데이터 연계</text><rect x="30" y="169" width="264" height="38" rx="6" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1"/><rect x="30" y="169" width="4" height="38" rx="2" fill="#2563EB"/><rect x="42" y="178" width="22" height="20" rx="4" fill="#DBEAFE"/><text x="53" y="192" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="11" font-weight="700" fill="#1D4ED8">차</text><text x="72" y="186" font-family="'Noto Sans KR', sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">차등정보보호 (DP)</text><text x="72" y="201" font-family="'Noto Sans KR', sans-serif" font-size="10.5" fill="#475569">노이즈 주입·ε 예산 노출 상한 통제</text><text x="162" y="221" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" fill="#64748B">주의: 재식별 위험·모드 붕괴·예산 소진</text><rect x="346" y="42" width="274" height="186" rx="8" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.4" stroke-dasharray="5,3"/><path d="M 346 50 Q 346 42 354 42 H 612 Q 620 42 620 50 V 70 H 346 Z" fill="#F5F3FF"/><rect x="356" y="54" width="11" height="8" rx="1.5" fill="#7C3AED"/><path d="M 358.5 54 V 51.5 A 3 3 0 0 1 364.5 51.5 V 54" fill="none" stroke="#7C3AED" stroke-width="1.6"/><text x="374" y="60" font-family="'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#6D28D9">2. 암호 연산 경계</text><text x="609" y="60" text-anchor="end" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="600" fill="#7C3AED">평문 미노출</text><rect x="358" y="81" width="250" height="54" rx="6" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1"/><rect x="358" y="81" width="4" height="54" rx="2" fill="#7C3AED"/><rect x="370" y="90" width="22" height="20" rx="4" fill="#EDE9FE"/><text x="381" y="104" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="11" font-weight="700" fill="#6D28D9">동</text><text x="398" y="104" font-family="'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#0F172A">동형암호 (HE)</text><rect x="544" y="91" width="54" height="18" rx="9" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1"/><text x="571" y="103.5" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="600" fill="#6D28D9">평문 차단</text><text x="370" y="125" font-family="'Noto Sans KR', sans-serif" font-size="10.5" fill="#475569">BFV·BGV·CKKS 암호문 직접 연산</text><rect x="358" y="147" width="250" height="54" rx="6" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1"/><rect x="358" y="147" width="4" height="54" rx="2" fill="#7C3AED"/><rect x="370" y="156" width="22" height="20" rx="4" fill="#EDE9FE"/><text x="381" y="170" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="11" font-weight="700" fill="#6D28D9">양</text><text x="398" y="170" font-family="'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#0F172A">양자내성암호 (PQC)</text><rect x="544" y="157" width="54" height="18" rx="9" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1"/><text x="571" y="169.5" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="600" fill="#6D28D9">내성 확보</text><text x="370" y="191" font-family="'Noto Sans KR', sans-serif" font-size="10.5" fill="#475569">격자 기반 양자 해독 위협 대응</text><text x="483" y="221" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" fill="#64748B">주의: 부트스트래핑 지연·키 크기 오버헤드</text><rect x="676" y="42" width="286" height="186" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.4" stroke-dasharray="5,3"/><path d="M 676 50 Q 676 42 684 42 H 954 Q 962 42 962 50 V 70 H 676 Z" fill="#ECFDF5"/><circle cx="689" cy="52" r="2.2" fill="#0D9488"/><circle cx="697" cy="52" r="2.2" fill="#0D9488"/><circle cx="693" cy="59" r="2.2" fill="#0D9488"/><line x1="689" y1="52" x2="693" y2="59" stroke="#0D9488" stroke-width="1.2"/><line x1="697" y1="52" x2="693" y2="59" stroke="#0D9488" stroke-width="1.2"/><text x="705" y="60" font-family="'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#0F766E">3. 분산·증명 경계</text><text x="951" y="60" text-anchor="end" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="600" fill="#0D9488">원본 미반출</text><rect x="688" y="81" width="262" height="54" rx="6" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1"/><rect x="688" y="81" width="4" height="54" rx="2" fill="#2563EB"/><rect x="700" y="90" width="22" height="20" rx="4" fill="#DBEAFE"/><text x="711" y="104" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="11" font-weight="700" fill="#1D4ED8">연</text><text x="728" y="104" font-family="'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#0F172A">연합학습 (FL)</text><rect x="876" y="91" width="64" height="18" rx="9" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1"/><text x="908" y="103.5" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="600" fill="#1D4ED8">원본 미집중</text><text x="700" y="125" font-family="'Noto Sans KR', sans-serif" font-size="10.5" fill="#475569">원본 로컬 유지·기울기 집계(FedAvg)</text><rect x="688" y="147" width="262" height="54" rx="6" fill="#ECFDF5" stroke="#34D399" stroke-width="1"/><rect x="688" y="147" width="4" height="54" rx="2" fill="#059669"/><rect x="700" y="156" width="22" height="20" rx="4" fill="#D1FAE5"/><text x="711" y="170" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="11" font-weight="700" fill="#047857">영</text><text x="728" y="170" font-family="'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#0F172A">영지식증명 (ZKP)</text><rect x="876" y="157" width="64" height="18" rx="9" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/><text x="908" y="169.5" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="600" fill="#047857">무지식 검증</text><text x="700" y="191" font-family="'Noto Sans KR', sans-serif" font-size="10.5" fill="#475569">zk-SNARK/STARK · 비밀값 미공개 증명</text><text x="819" y="221" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" fill="#64748B">주의: 기울기 역추론·Non-IID·증명 비용</text><line x1="676" y1="108" x2="622" y2="108" stroke="#7C3AED" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrow-purple)"/><rect x="622" y="88" width="52" height="16" rx="8" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1"/><text x="648" y="99.5" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="600" fill="#6D28D9">암호집계</text><rect x="18" y="238" width="944" height="38" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/><rect x="28" y="247" width="84" height="20" rx="4" fill="#0F172A"/><text x="70" y="261" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">다중 결합 전략</text><rect x="122" y="247" width="176" height="20" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/><text x="210" y="261" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="600" fill="#1D4ED8">FL + DP · 기울기 노이즈 결합</text><rect x="308" y="247" width="176" height="20" rx="10" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1"/><text x="396" y="261" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="600" fill="#6D28D9">FL + HE · 암호문 집계 결합</text><line x1="498" y1="246" x2="498" y2="268" stroke="#CBD5E1" stroke-width="1"/><circle cx="513" cy="257" r="4" fill="#0D9488"/><text x="524" y="261" font-family="'Noto Sans KR', sans-serif" font-size="11" font-weight="500" fill="#334155">검증 지표: k-익명성 · ε 예산 · 정확도 손실 · 재식별 성공률</text><rect x="850" y="247" width="100" height="20" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/><text x="900" y="261" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="10.5" font-weight="700" fill="#047857">보호·유용성 양립</text></svg></div><div class="diag-footnote">원본 노출 억제와 데이터 유용성 양립을 위한 신뢰 경계별 PETs 분류 및 다중 결합 체계</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>4대 핵심 기술요소</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">차등정보보호(DP)</span></div><div class="grid-item-body">질의 결과·기울기에 라플라스·가우시안 노이즈를 주입해 단일 레코드 유무 식별 확률을 e^ε 이하로 제한, 프라이버시 예산(ε) 누적 소진 및 유용성 저하 상충 관리</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">동형암호(HE)</span></div><div class="grid-item-body">복호화 없이 암호문 상태에서 덧셈·곱셈 연산을 직접 수행해 원본 노출을 차단하는 기법(BFV·BGV·CKKS), 부트스트래핑 연산 지연과 암호문 크기 팽창 한계 수반</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">연합학습(FL)</span></div><div class="grid-item-body">원본 데이터를 로컬 단말·기관에 유지한 채 모델 파라미터·그래디언트만 중앙 집계(FedAvg)해 학습 수행, 기울기 역추론 공격·Non-IID 데이터 편향 완화 대책 병행</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">영지식증명(ZKP)</span></div><div class="grid-item-body">비밀 정보 공개 없이 명제의 참·거짓만 증명(zk-SNARK·zk-STARK)하며 완전성·건전성·영지식성 확보, zk-SNARK의 신뢰 설정 의존성과 증명 생성 연산 부담 고려</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계·운영 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">기술 선택 기준</div><div class="col-text">연산 위치·신뢰 모델·지연 허용치에 따른 단일 기법 적용 및 DP·FL·HE 다중 결합 아키텍처 선정</div></div><div class="col-card col-b"><div class="col-label">검증 지표·위험</div><div class="col-text">k-익명성·ε 예산·정확도 손실·재식별 공격 성공률의 정량 계측 및 파라미터 오설정 위험 통제</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">III. 암기 두음·기술 비교·실무 적용</h2><div class="tier-sub">7대 프라이버시 강화 기술의 두음 암기, 핵심 특성 비교 및 실무 도입 시 유의사항</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">비 · 차 · 동 · 양 · 연 · 재 · 영</div><div class="mem-note">비식별처리(가명·익명화) · 차등정보보호(DP) · 동형암호(HE) · 양자내성암호(PQC) · 연합학습(FL) · 재현데이터(합성데이터) · 영지식증명(ZKP)의 7대 PETs 기술 영역 구분</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>주요 PETs 기술 특성 및 적용 관점 비교</div><table class="cmp-table"><thead><tr><th>기술 구분</th><th>보호 메커니즘</th><th>유용성·성능 특성</th><th>주요 한계</th></tr></thead><tbody><tr class=""><td class="col-key">비식별·재현데이터</td><td class="">가명·익명 처리(k·l·t) 및 통계·생성형 모방</td><td class="">기존 분석·학습 파이프라인 즉시 연계 활용</td><td class="">준식별자 결합 재식별·모드 붕괴 위험</td></tr><tr class="striped"><td class="col-key">차등정보보호(DP)</td><td class="">통계 질의·기울기 대상 보정 노이즈 주입</td><td class="">수학적 노출 상한(ε) 보장·경량 연산 특성</td><td class="">누적 질의 시 예산 소진·소수 집단 왜곡</td></tr><tr class=""><td class="col-key">동형·양자내성암호</td><td class="">암호문 직접 연산(HE)·격자 기반 내성(PQC)</td><td class="">연산 중 평문 미노출·양자 해독 위협 대응</td><td class="">연산·키 크기 오버헤드 및 부트스트래핑 지연</td></tr><tr class="striped"><td class="col-key">연합학습·ZKP</td><td class="">로컬 모델 집계(FL)·정보 미공개 증명(ZKP)</td><td class="">원본 중앙 집중 배제·검증 시 비밀값 은닉</td><td class="">기울기 역추론·Non-IID·증명 생성 비용</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>실무 적용 및 운영 리스크</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">데이터 가명정보 결합(전문기관)·금융 사기 탐지 연합학습·의료 합성데이터 구축 등에 적용, ε 예산 감사·재식별 모의공격·법적 적정성 검토 정례 수행</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">과도한 노이즈·암호화에 따른 분석 정밀도 급락과 지연 증가, 다중 PETs 조합 시 보안 가정 불일치·키 수명주기 관리 실패·규제 해석 격차 상존</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>SEC · 보안 · 프라이버시 강화 기술(PETs) · 정보관리기술사 핵심 서브노트</span><span class="footer-right">TECH NOTE 005</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>
