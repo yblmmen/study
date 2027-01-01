@@ -1,0 +1,328 @@
+{
+  "schema_version": "4.2",
+  "topic": "제로 트러스트 아키텍처(Zero Trust)",
+  "domain_code": "SEC",
+  "domain_name": "보안",
+  "category": "SEC · 보안",
+  "english_title": "Zero Trust Architecture",
+  "subtitle": "네트워크 위치 기반 암묵적 신뢰 제거 및 요청 단위 동적 검증 보안 모델",
+  "importance": "핵심",
+  "difficulty": "상",
+  "note_id": "009",
+  "sections": [
+    {
+      "title": "개요 및 핵심 정의",
+      "subtitle": "암묵적 신뢰 폐기와 NIST SP 800-207 기반 접근 통제 패러다임",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "네트워크 내·외부 위치에 따른 암묵적 신뢰를 제거하고 사용자·단말·워크로드의 모든 자원 접근 요청을 신원·컨텍스트 기반으로 매회 인증·인가·모니터링하는 보안 아키텍처",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "클라우드·원격근무·SaaS 확산에 따른 경계 붕괴 및 내부자 위협·측면 이동 공격 대응"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "침해 가정 기반의 공격 표면 축소, 권한 오남용 억제 및 피해 확산 범위 최소화"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "적용 전제 및 설계 목표",
+          "items": [
+            {
+              "label": "적용 전제",
+              "text": "모든 통신 구간 암호화, 단말·신원 가시성 확보 및 단일 접근 경로(PEP) 강제화 조건"
+            },
+            {
+              "label": "설계 목표",
+              "text": "자원 단위 세분화 접근 통제, 실시간 위험 점수 반영 및 세션별 최소 권한 유지 달성"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "핵심 아키텍처 및 기술요소",
+      "subtitle": "NIST SP 800-207 논리 컴포넌트 분리 및 동적 정책 집행 메커니즘",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "제로 트러스트 아키텍처 (NIST SP 800-207)",
+          "panels": [
+            {
+              "title": "신뢰 경계 기반 제어·데이터 평면 분리 구조",
+              "kind": "partition",
+              "diagram_type": "trust_boundary",
+              "nodes": [
+                {
+                  "id": "subj",
+                  "title": "사용자·단말",
+                  "detail": "원격·사내 구분 없는 접근 요청",
+                  "shape": "ellipse",
+                  "tone": "gray",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "비신뢰 영역"
+                },
+                {
+                  "id": "pep",
+                  "title": "정책 집행점(PEP)",
+                  "detail": "단일 관문 연결 제어·우회 차단",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 1,
+                  "lane": 1,
+                  "group": "데이터 평면"
+                },
+                {
+                  "id": "pa",
+                  "title": "정책 관리자(PA)",
+                  "detail": "세션·토큰 수립 및 종료 지시",
+                  "shape": "round",
+                  "tone": "purple",
+                  "tier": 0,
+                  "lane": 1,
+                  "group": "제어 평면"
+                },
+                {
+                  "id": "pe",
+                  "title": "정책 엔진(PE)",
+                  "detail": "신뢰 알고리즘 동적 판정",
+                  "shape": "diamond",
+                  "tone": "purple",
+                  "tier": 0,
+                  "lane": 2,
+                  "group": "제어 평면"
+                },
+                {
+                  "id": "ctx",
+                  "title": "CDM·IdP·SIEM",
+                  "detail": "신원·무결성·위협 정보 연동",
+                  "shape": "cylinder",
+                  "tone": "gray",
+                  "tier": 0,
+                  "lane": 3,
+                  "group": "신뢰 정보원"
+                },
+                {
+                  "id": "res",
+                  "title": "보호 자원(앱·API)",
+                  "detail": "마이크로세그멘테이션 구역 격리",
+                  "shape": "box",
+                  "tone": "teal",
+                  "tier": 1,
+                  "lane": 2,
+                  "group": "보호 자원 구역"
+                },
+                {
+                  "id": "mon",
+                  "title": "지속적 검증",
+                  "detail": "행위 이상 탐지·최소 권한 유지",
+                  "shape": "round",
+                  "tone": "teal",
+                  "tier": 1,
+                  "lane": 3,
+                  "group": "보호 자원 구역"
+                }
+              ],
+              "edges": [
+                {
+                  "from_id": "subj",
+                  "to_id": "pep",
+                  "label": "접근요청",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "pep",
+                  "to_id": "pa",
+                  "label": "검증요청",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "purple",
+                  "role": "support_flow"
+                },
+                {
+                  "from_id": "pa",
+                  "to_id": "pep",
+                  "label": "인가명령",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "support_flow"
+                },
+                {
+                  "from_id": "pe",
+                  "to_id": "pa",
+                  "label": "허용판정",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "condition_branch"
+                },
+                {
+                  "from_id": "ctx",
+                  "to_id": "pe",
+                  "label": "맥락제공",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "gray",
+                  "role": "reference"
+                },
+                {
+                  "from_id": "pep",
+                  "to_id": "res",
+                  "label": "인가접근",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "teal",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "res",
+                  "to_id": "mon",
+                  "label": "로그수집",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "teal",
+                  "role": "support_flow"
+                },
+                {
+                  "from_id": "mon",
+                  "to_id": "ctx",
+                  "label": "위험갱신",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "purple",
+                  "role": "feedback"
+                }
+              ],
+              "note": "제어 평면(PE·PA)과 데이터 평면(PEP)의 논리적 분리 및 신뢰 정보원 연동 기반 지속적 재평가 구조",
+              "visual_data": {
+                "equation": "",
+                "equation_caption": "",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "참조 기준: NIST SP 800-207 · 암묵적 신뢰 제거 및 요청 단위 동적 검증 모델",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 296\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arr-blue\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto\"><path d=\"M 1 1.5 L 9 5 L 1 8.5 z\" fill=\"#2563EB\"/></marker><marker id=\"arr-teal\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto\"><path d=\"M 1 1.5 L 9 5 L 1 8.5 z\" fill=\"#0D9488\"/></marker><marker id=\"arr-purple\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto\"><path d=\"M 1 1.5 L 9 5 L 1 8.5 z\" fill=\"#7C3AED\"/></marker><marker id=\"arr-gray\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto\"><path d=\"M 1 1.5 L 9 5 L 1 8.5 z\" fill=\"#64748B\"/></marker></defs><rect x=\"1\" y=\"1\" width=\"978\" height=\"294\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"1.2\"/><path d=\"M 27 9 L 36 12.5 L 36 18.5 C 36 22.8 32.3 25.8 27 27.5 C 21.7 25.8 18 22.8 18 18.5 L 18 12.5 Z\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"1.6\"/><path d=\"M 23.5 18.2 L 26 20.8 L 31 15.5\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"44\" y=\"23\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"13.5\" font-weight=\"700\" fill=\"#0F172A\">제로 트러스트 아키텍처 (NIST SP 800-207)</text><rect x=\"622\" y=\"13\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#7C3AED\"/><text x=\"637\" y=\"22\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"500\" fill=\"#475569\">제어 평면(PDP)</text><rect x=\"734\" y=\"13\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#2563EB\"/><text x=\"749\" y=\"22\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"500\" fill=\"#475569\">데이터 평면(PEP)</text><rect x=\"856\" y=\"13\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#0D9488\"/><text x=\"871\" y=\"22\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"500\" fill=\"#475569\">보호 자원·검증</text><line x1=\"18\" y1=\"34\" x2=\"962\" y2=\"34\" stroke=\"#E2E8F0\" stroke-width=\"1\"/><rect x=\"220\" y=\"42\" width=\"742\" height=\"84\" rx=\"8\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\" stroke-width=\"1.3\"/><text x=\"236\" y=\"57\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#6D28D9\">제어 평면 · Control Plane (PDP)</text><rect x=\"238\" y=\"64\" width=\"186\" height=\"52\" rx=\"6\" fill=\"#FFFFFF\" stroke=\"#C4B5FD\" stroke-width=\"1.2\"/><rect x=\"238\" y=\"64\" width=\"186\" height=\"4\" rx=\"2\" fill=\"#7C3AED\"/><text x=\"331\" y=\"86\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#5B21B6\">정책 관리자 (PA)</text><text x=\"331\" y=\"104\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">세션·토큰 수립 및 종료 지시</text><rect x=\"486\" y=\"64\" width=\"186\" height=\"52\" rx=\"6\" fill=\"#FFFFFF\" stroke=\"#C4B5FD\" stroke-width=\"1.2\"/><rect x=\"486\" y=\"64\" width=\"186\" height=\"4\" rx=\"2\" fill=\"#7C3AED\"/><text x=\"579\" y=\"86\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#5B21B6\">정책 엔진 (PE)</text><text x=\"579\" y=\"104\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">신뢰 알고리즘 동적 판정</text><rect x=\"734\" y=\"64\" width=\"210\" height=\"52\" rx=\"6\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\" stroke-width=\"1.2\"/><rect x=\"734\" y=\"64\" width=\"210\" height=\"4\" rx=\"2\" fill=\"#64748B\"/><text x=\"839\" y=\"86\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#334155\">CDM · IdP · SIEM</text><text x=\"839\" y=\"104\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">신원·무결성·위협 정보 연동</text><line x1=\"486\" y1=\"90\" x2=\"426\" y2=\"90\" stroke=\"#7C3AED\" stroke-width=\"1.8\" marker-end=\"url(#arr-purple)\"/><text x=\"456\" y=\"82\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#6D28D9\">허용판정</text><line x1=\"734\" y1=\"90\" x2=\"674\" y2=\"90\" stroke=\"#64748B\" stroke-width=\"1.8\" marker-end=\"url(#arr-gray)\"/><text x=\"704\" y=\"82\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#475569\">맥락제공</text><rect x=\"18\" y=\"160\" width=\"154\" height=\"88\" rx=\"8\" fill=\"#FEF2F2\" stroke=\"#FCA5A5\" stroke-width=\"1.3\" stroke-dasharray=\"5,3\"/><text x=\"95\" y=\"175\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#DC2626\">비신뢰 영역</text><rect x=\"28\" y=\"184\" width=\"134\" height=\"54\" rx=\"6\" fill=\"#FFFFFF\" stroke=\"#FCA5A5\" stroke-width=\"1.2\"/><text x=\"95\" y=\"207\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#0F172A\">사용자 · 단말</text><text x=\"95\" y=\"226\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">원격·사내 구분 없음</text><rect x=\"220\" y=\"160\" width=\"222\" height=\"88\" rx=\"8\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"1.5\"/><text x=\"236\" y=\"175\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1D4ED8\">데이터 평면</text><text x=\"351\" y=\"175\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#2563EB\">Trust Boundary</text><rect x=\"238\" y=\"184\" width=\"186\" height=\"54\" rx=\"6\" fill=\"#FFFFFF\" stroke=\"#93C5FD\" stroke-width=\"1.2\"/><rect x=\"238\" y=\"184\" width=\"186\" height=\"4\" rx=\"2\" fill=\"#2563EB\"/><text x=\"331\" y=\"207\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1E40AF\">정책 집행점 (PEP)</text><text x=\"331\" y=\"226\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">단일 관문 · 연결 제어 · 우회 차단</text><rect x=\"486\" y=\"160\" width=\"476\" height=\"88\" rx=\"8\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\" stroke-width=\"1.3\"/><text x=\"504\" y=\"175\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">보호 자원 구역 · 마이크로세그멘테이션 격리</text><rect x=\"504\" y=\"184\" width=\"178\" height=\"54\" rx=\"6\" fill=\"#FFFFFF\" stroke=\"#6EE7B7\" stroke-width=\"1.2\"/><rect x=\"504\" y=\"184\" width=\"178\" height=\"4\" rx=\"2\" fill=\"#0D9488\"/><text x=\"593\" y=\"207\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#065F46\">보호 자원 (앱 · API)</text><text x=\"593\" y=\"226\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">세션별 최소 권한 부여</text><rect x=\"734\" y=\"184\" width=\"210\" height=\"54\" rx=\"6\" fill=\"#FFFFFF\" stroke=\"#6EE7B7\" stroke-width=\"1.2\"/><rect x=\"734\" y=\"184\" width=\"210\" height=\"4\" rx=\"2\" fill=\"#0D9488\"/><text x=\"839\" y=\"207\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#065F46\">지속적 검증 · 재평가</text><text x=\"839\" y=\"226\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" fill=\"#475569\">행위 이상 탐지 · 즉시 차단</text><line x1=\"172\" y1=\"211\" x2=\"218\" y2=\"211\" stroke=\"#2563EB\" stroke-width=\"2\" marker-end=\"url(#arr-blue)\"/><text x=\"196\" y=\"202\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#1D4ED8\">접근요청</text><line x1=\"442\" y1=\"211\" x2=\"484\" y2=\"211\" stroke=\"#0D9488\" stroke-width=\"2\" marker-end=\"url(#arr-teal)\"/><text x=\"464\" y=\"202\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#047857\">인가접근</text><line x1=\"682\" y1=\"211\" x2=\"732\" y2=\"211\" stroke=\"#0D9488\" stroke-width=\"1.8\" marker-end=\"url(#arr-teal)\"/><text x=\"708\" y=\"202\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#047857\">로그수집</text><line x1=\"323\" y1=\"184\" x2=\"323\" y2=\"118\" stroke=\"#7C3AED\" stroke-width=\"1.6\" stroke-dasharray=\"4,2\" marker-end=\"url(#arr-purple)\"/><text x=\"315\" y=\"147\" text-anchor=\"end\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#6D28D9\">검증요청</text><line x1=\"339\" y1=\"116\" x2=\"339\" y2=\"182\" stroke=\"#2563EB\" stroke-width=\"1.8\" marker-end=\"url(#arr-blue)\"/><text x=\"347\" y=\"147\" text-anchor=\"start\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#1D4ED8\">인가명령</text><line x1=\"839\" y1=\"184\" x2=\"839\" y2=\"118\" stroke=\"#7C3AED\" stroke-width=\"1.7\" stroke-dasharray=\"4,3\" marker-end=\"url(#arr-purple)\"/><text x=\"848\" y=\"147\" text-anchor=\"start\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#6D28D9\">위험갱신</text><rect x=\"18\" y=\"258\" width=\"944\" height=\"26\" rx=\"6\" fill=\"#0F172A\"/><text x=\"490\" y=\"275\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" font-weight=\"500\" fill=\"#F8FAFC\"><tspan fill=\"#93C5FD\" font-weight=\"700\">핵심 원칙 (인·최·미·지)  ·  </tspan><tspan fill=\"#6EE7B7\" font-weight=\"700\">인</tspan> 강화된 신원·단말 인증   |   <tspan fill=\"#6EE7B7\" font-weight=\"700\">최</tspan> 세션·자원 최소 권한   |   <tspan fill=\"#6EE7B7\" font-weight=\"700\">미</tspan> 마이크로세그멘테이션 격리   |   <tspan fill=\"#6EE7B7\" font-weight=\"700\">지</tspan> 지속적 검증·재평가</text></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "PDP(PE·PA) 제어 평면",
+              "text": "NIST SP 800-207 기준 PE의 신뢰 알고리즘 평가와 PA의 세션·토큰 제어 수행, 단일 장애점(SPOF) 방지를 위한 이중화 설계 요구"
+            },
+            {
+              "label": "PEP 데이터 평면",
+              "text": "주체·자원 간 단일 관문으로 PA 지시에 따라 연결 수립·모니터링·종료를 강제 집행, 프록시 병목에 따른 지연 증가 및 우회 경로 차단 관리"
+            },
+            {
+              "label": "마이크로세그멘테이션",
+              "text": "네트워크·워크로드 단위로 보안 경계를 세분화하여 앱 간 트래픽을 화이트리스트 기반으로 격리, 측면 이동 차단 효과 대비 정책 복잡도·운영 부하 수반"
+            },
+            {
+              "label": "지속적 검증·최소권한",
+              "text": "CDM·SIEM·위협 인텔리전스 데이터를 연동해 접속 중 신원·단말 무결성·행위 이상을 재평가하고 세션별 최소 권한 부여, 오탐 시 정상 업무 지연 우려"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "배치 모델 선택",
+              "text": "레거시·클라우드 혼재 환경 고려한 에이전트·게이트웨이·엔클레이브·리소스 포털 방식 조합 설계"
+            },
+            {
+              "label": "검증 지표·운영 위험",
+              "text": "정책 평가 지연·인증 실패율·측면 이동 차단율 점검 및 중앙 PDP 장애 대비 Fail-Open/Closed 기준 확립"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "암기 두음·비교 및 실무 적용",
+      "subtitle": "핵심 원칙 암기 체계, 경계 보안 비교 및 단계적 전환 전략",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "인 · 최 · 미 · 지",
+          "note": "인(강화된 신원·단말 인증), 최(세션·자원 단위 최소 권한 부여), 미(마이크로세그멘테이션 기반 구역 격리), 지(컨텍스트·행위 기반 지속적 검증 및 재평가)",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "경계 기반 보안과 제로 트러스트 아키텍처 비교",
+          "columns": [
+            {
+              "title": "구분",
+              "weight": 0.9
+            },
+            {
+              "title": "전통적 경계 보안(Perimeter)",
+              "weight": 1.2
+            },
+            {
+              "title": "제로 트러스트(ZTA)",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "신뢰 판단 모델",
+              "내부망 접속 시 암묵적 신뢰 부여",
+              "위치 무관 모든 요청의 명시적 검증"
+            ],
+            [
+              "접근 통제 단위",
+              "방화벽·VPN 기반 IP·포트·서브넷 단위",
+              "신원·단말·앱·API 기반 리소스·세션 단위"
+            ],
+            [
+              "인증·인가 주기",
+              "최초 경계 진입 시 1회 정적 인증 수행",
+              "행위·위험 변화 반영한 지속적 동적 재평가"
+            ],
+            [
+              "측면 이동 대응",
+              "경계 돌파 시 내부 자산 연쇄 침해 노출",
+              "마이크로세그멘테이션 기반 피해 구역 격리"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용 및 운영 리스크",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "자산·데이터 흐름 식별 후 IdP·MFA·단말 점검 연동, 고중요 자원부터 SDP·마이크로세그멘테이션 단계적 적용 및 정책 시뮬레이션 검증"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "레거시 앱의 최신 인증 프로토콜 미지원, 이기종 정책 충돌·복잡도 상승, 과도한 인증 절차로 인한 사용자 마찰 및 중앙 PDP·IdP 가용성 의존"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "참조 기준: NIST SP 800-207 (Zero Trust Architecture) · 핵심 원칙: 인·최·미·지"
+}
