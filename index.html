@@ -6,12 +6,44 @@
 <meta name="theme-color" content="#112c40">
 <meta name="description" content="정보관리기술사 학습카드. 분야별 핵심 정의부터 개념도, 비교표, 암기 포인트까지 한 장으로 정리합니다.">
 <title>정보관리기술사 학습카드</title>
-<link rel="stylesheet" href="./docs/study.css">
+<link rel="stylesheet" href="./docs/study.css?v=20270101-1">
 </head>
 <body data-root="./docs/" data-card="">
 <header class="top"><div class="wrap"><a class="brand" href="./docs/index.html" aria-label="학습카드 첫 화면"><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0f827a"/><path d="M8 10l9 3v15l-9-3zM28 10l-9 3v15l9-3z" fill="#fff"/><path d="M11 7l7 2.5L25 7" fill="none" stroke="#9ef0ce" stroke-width="2.5"/></svg>StudyCard<span>정보관리기술사</span></a>
 <div class="tools"><button id="menu" aria-label="분야 메뉴">분야</button><button id="mode" aria-label="화면 테마 변경">다크 모드</button><a href="https://github.com/yblmmen/study" target="_blank" rel="noopener noreferrer" class="repo">GitHub ↗</a></div></div></header>
 <div class="wrap shell"><aside id="side"></aside><main id="main"><noscript>목차를 보려면 브라우저에서 JavaScript를 허용해 주세요.</noscript></main></div>
-<script src="./docs/catalog.js"></script>
-<script src="./docs/study.js"></script>
+<script src="./docs/catalog.js?v=20270101-1"></script>
+<script src="./docs/study.js?v=20270101-1"></script>
+<script>
+(function () {
+  // BFCache(뒤로가기/홈 화면 복귀)로 복원된 경우 강제 리로드
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      window.location.reload();
+    }
+  });
+
+  // 탭/앱 재진입 시 index.html의 최신 ETag/Last-Modified 변경 여부만 가볍게 확인
+  var lastCheck = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    var now = Date.now();
+    if (now - lastCheck < 15000) return;
+    lastCheck = now;
+
+    fetch('./index.html?_=' + now, { cache: 'no-store' })
+      .then(function (res) { return res.text(); })
+      .then(function (html) {
+        var match = html.match(/study\.js\?v=([^"']+)/);
+        var currentMatch = document.querySelector('script[src*="study.js"]');
+        var currentSrc = currentMatch ? currentMatch.getAttribute('src') : '';
+        var currentVer = (currentSrc.match(/v=([^&"']+)/) || [])[1];
+        if (match && currentVer && match[1] !== currentVer) {
+          window.location.reload();
+        }
+      })
+      .catch(function () {});
+  });
+})();
+</script>
 </body></html>
