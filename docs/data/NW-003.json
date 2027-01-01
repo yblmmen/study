@@ -1,0 +1,300 @@
+{
+  "schema_version": "4.2",
+  "topic": "QUIC 프로토콜과 HTTP/3",
+  "domain_code": "NW",
+  "domain_name": "네트워크",
+  "category": "NW · 네트워크",
+  "english_title": "QUIC Protocol and HTTP/3",
+  "subtitle": "UDP 기반 전송 혁신과 HTTP/3의 저지연 통신 구조",
+  "importance": "핵심",
+  "difficulty": "상",
+  "note_id": "012",
+  "sections": [
+    {
+      "title": "I. QUIC 프로토콜과 HTTP/3 개요",
+      "subtitle": "전송 계층과 보안 계층의 통합을 통한 웹 통신 지연 최소화",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "QUIC은 UDP 기반에 TLS 1.3 핸드셰이크와 신뢰성 전송·다중 스트림을 통합한 전송 프로토콜이며, HTTP/3는 QUIC을 활용하여 연결 지연과 스트림 간 전송 차단을 완화하는 HTTP 규격",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "HTTP/2의 TCP 순서 보장에 따른 스트림 간 HOL Blocking 및 연결 수립 지연"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "초기 연결 왕복 횟수 절감과 무선 네트워크 경로 변경 시 애플리케이션 세션 연속성 확보"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "표준 체계 및 적용 전제",
+          "items": [
+            {
+              "label": "표준 체계",
+              "text": "RFC 9000의 QUIC 전송 규격과 RFC 9001의 TLS 연동 규격 및 RFC 9114의 HTTP/3 규격"
+            },
+            {
+              "label": "적용 전제",
+              "text": "클라이언트·서버의 HTTP/3 지원과 UDP 통신 경로 확보 및 TLS ALPN을 통한 h3 프로토콜 협상"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "II. QUIC 전송 구조와 핵심 기술요소",
+      "subtitle": "연결 수립·스트림 다중화·혼잡 제어·경로 이동의 통합",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "QUIC 프로토콜과 HTTP/3의 저지연 통신 구조",
+          "panels": [
+            {
+              "title": "HTTP/3 계층 구조와 QUIC 보안 연결",
+              "kind": "partition",
+              "diagram_type": "trust_boundary",
+              "nodes": [
+                {
+                  "id": "c_http",
+                  "title": "HTTP/3 클라이언트",
+                  "detail": "요청 스트림 생성·QPACK 압축",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "클라이언트 영역"
+                },
+                {
+                  "id": "c_quic",
+                  "title": "QUIC 전송",
+                  "detail": "TLS 1.3 통합·스트림 다중화",
+                  "shape": "round",
+                  "tone": "purple",
+                  "tier": 1,
+                  "lane": 0,
+                  "group": "클라이언트 영역"
+                },
+                {
+                  "id": "c_udp",
+                  "title": "UDP 송수신",
+                  "detail": "데이터그램 기반 패킷 전달",
+                  "shape": "box",
+                  "tone": "gray",
+                  "tier": 2,
+                  "lane": 0,
+                  "group": "클라이언트 영역"
+                },
+                {
+                  "id": "s_http",
+                  "title": "HTTP/3 서버",
+                  "detail": "요청 처리·응답 스트림 생성",
+                  "shape": "box",
+                  "tone": "teal",
+                  "tier": 0,
+                  "lane": 2,
+                  "group": "서버 영역"
+                },
+                {
+                  "id": "s_quic",
+                  "title": "QUIC 전송",
+                  "detail": "패킷 보호·스트림별 순서 보장",
+                  "shape": "round",
+                  "tone": "purple",
+                  "tier": 1,
+                  "lane": 2,
+                  "group": "서버 영역"
+                },
+                {
+                  "id": "s_udp",
+                  "title": "UDP 송수신",
+                  "detail": "데이터그램 기반 패킷 전달",
+                  "shape": "box",
+                  "tone": "gray",
+                  "tier": 2,
+                  "lane": 2,
+                  "group": "서버 영역"
+                }
+              ],
+              "edges": [
+                {
+                  "from_id": "c_http",
+                  "to_id": "c_quic",
+                  "label": "스트림",
+                  "arrow": "both",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "c_quic",
+                  "to_id": "c_udp",
+                  "label": "패킷",
+                  "arrow": "both",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "c_udp",
+                  "to_id": "s_udp",
+                  "label": "전달",
+                  "arrow": "both",
+                  "style": "solid",
+                  "tone": "gray",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "s_udp",
+                  "to_id": "s_quic",
+                  "label": "패킷",
+                  "arrow": "both",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "s_quic",
+                  "to_id": "s_http",
+                  "label": "스트림",
+                  "arrow": "both",
+                  "style": "solid",
+                  "tone": "teal",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "c_quic",
+                  "to_id": "s_quic",
+                  "label": "협상",
+                  "arrow": "both",
+                  "style": "dashed",
+                  "tone": "purple",
+                  "role": "support_flow"
+                }
+              ],
+              "note": "최초 연결 시 통상 1-RTT 후 요청 전송 · 연결 재개 시 조건부 0-RTT 조기 데이터 전송",
+              "visual_data": {
+                "equation": "",
+                "equation_caption": "",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "핵심 효과 · 연결 수립 지연 단축 · 스트림 간 전송 차단 해소 · 연결 ID 기반 경로 이동 지원 | 운영 유의점 · 0-RTT 재전송 공격 위험과 상태 변경 요청 제한",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 300\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrow-blue\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto-start-reverse\"><path d=\"M0 0L6 3L0 6Z\" fill=\"#2563EB\"/></marker><marker id=\"arrow-purple\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto-start-reverse\"><path d=\"M0 0L6 3L0 6Z\" fill=\"#7C3AED\"/></marker><marker id=\"arrow-gray\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto-start-reverse\"><path d=\"M0 0L6 3L0 6Z\" fill=\"#64748B\"/></marker><marker id=\"arrow-teal\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto-start-reverse\"><path d=\"M0 0L6 3L0 6Z\" fill=\"#0D9488\"/></marker></defs><rect x=\"1\" y=\"1\" width=\"978\" height=\"298\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\"/><rect x=\"14\" y=\"12\" width=\"272\" height=\"232\" rx=\"11\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/><rect x=\"694\" y=\"12\" width=\"272\" height=\"232\" rx=\"11\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/><rect x=\"300\" y=\"12\" width=\"380\" height=\"232\" rx=\"11\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-dasharray=\"5 4\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\" fill=\"#0F172A\"><g font-size=\"14\" font-weight=\"700\"><text x=\"150\" y=\"32\">클라이언트 영역</text><text x=\"490\" y=\"32\">비신뢰 네트워크 영역</text><text x=\"830\" y=\"32\">서버 영역</text></g><rect x=\"29\" y=\"42\" width=\"242\" height=\"46\" rx=\"7\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><rect x=\"709\" y=\"42\" width=\"242\" height=\"46\" rx=\"7\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\"/><g font-size=\"14\" font-weight=\"700\"><text x=\"150\" y=\"60\" fill=\"#2563EB\">HTTP/3 클라이언트</text><text x=\"830\" y=\"60\" fill=\"#0D9488\">HTTP/3 서버</text></g><g font-size=\"11.5\" fill=\"#475569\"><text x=\"150\" y=\"77\">요청 스트림 생성·QPACK 압축</text><text x=\"830\" y=\"77\">요청 처리·응답 스트림 생성</text></g><path d=\"M150 91V112\" stroke=\"#2563EB\" stroke-width=\"1.6\" marker-start=\"url(#arrow-blue)\" marker-end=\"url(#arrow-blue)\"/><path d=\"M830 91V112\" stroke=\"#0D9488\" stroke-width=\"1.6\" marker-start=\"url(#arrow-teal)\" marker-end=\"url(#arrow-teal)\"/><g font-size=\"11\" fill=\"#475569\"><text x=\"184\" y=\"105\">스트림</text><text x=\"864\" y=\"105\">스트림</text></g><rect x=\"29\" y=\"115\" width=\"242\" height=\"48\" rx=\"15\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><rect x=\"709\" y=\"115\" width=\"242\" height=\"48\" rx=\"15\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><g font-size=\"14\" font-weight=\"700\" fill=\"#7C3AED\"><text x=\"150\" y=\"134\">QUIC 전송</text><text x=\"830\" y=\"134\">QUIC 전송</text></g><g font-size=\"11.5\" fill=\"#475569\"><text x=\"150\" y=\"151\">TLS 1.3 통합·스트림 다중화</text><text x=\"830\" y=\"151\">패킷 보호·스트림별 순서 보장</text></g><path d=\"M150 166V187M830 166V187\" stroke=\"#7C3AED\" stroke-width=\"1.6\" marker-start=\"url(#arrow-purple)\" marker-end=\"url(#arrow-purple)\"/><g font-size=\"11\" fill=\"#475569\"><text x=\"178\" y=\"180\">패킷</text><text x=\"858\" y=\"180\">패킷</text></g><rect x=\"29\" y=\"190\" width=\"242\" height=\"43\" rx=\"6\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\"/><rect x=\"709\" y=\"190\" width=\"242\" height=\"43\" rx=\"6\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\"/><g font-size=\"13\" font-weight=\"700\"><text x=\"150\" y=\"207\">UDP 송수신</text><text x=\"830\" y=\"207\">UDP 송수신</text></g><g font-size=\"11.5\" fill=\"#475569\"><text x=\"150\" y=\"223\">데이터그램 기반 패킷 전달</text><text x=\"830\" y=\"223\">데이터그램 기반 패킷 전달</text></g><rect x=\"314\" y=\"43\" width=\"352\" height=\"48\" rx=\"7\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><text x=\"490\" y=\"62\" font-size=\"13\" font-weight=\"700\" fill=\"#7C3AED\">TLS 1.3 핸드셰이크 · ALPN h3 협상</text><text x=\"490\" y=\"80\" font-size=\"11.5\" fill=\"#475569\">최초 요청 통상 1-RTT · 재개 요청 조건부 0-RTT</text><text x=\"490\" y=\"109\" font-size=\"11.5\" fill=\"#7C3AED\">클라이언트 초기 패킷 · ClientHello</text><path d=\"M274 119H705\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"1.6\" stroke-dasharray=\"6 4\" marker-end=\"url(#arrow-purple)\"/><path d=\"M706 140H275\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"1.6\" stroke-dasharray=\"6 4\" marker-end=\"url(#arrow-purple)\"/><text x=\"490\" y=\"155\" font-size=\"11.5\" fill=\"#7C3AED\">서버 초기·핸드셰이크 패킷</text><text x=\"490\" y=\"174\" font-size=\"11.5\" font-weight=\"700\">QUIC 1-RTT 패킷 구획</text><rect x=\"314\" y=\"181\" width=\"352\" height=\"36\" rx=\"4\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><path d=\"M376 181V217M462 181V217M540 181V217\" stroke=\"#93C5FD\"/><rect x=\"540\" y=\"182\" width=\"125\" height=\"34\" rx=\"3\" fill=\"#ECFDF5\"/><g font-size=\"11\" fill=\"#0F172A\"><text x=\"345\" y=\"195\">플래그</text><text x=\"345\" y=\"209\">1 B</text><text x=\"419\" y=\"195\">목적지 CID</text><text x=\"419\" y=\"209\">0~20 B</text><text x=\"501\" y=\"195\">패킷 번호</text><text x=\"501\" y=\"209\">1~4 B</text><text x=\"603\" y=\"195\">암호화 페이로드</text><text x=\"603\" y=\"209\">가변 길이·인증 태그</text></g><path d=\"M274 227H706\" stroke=\"#64748B\" stroke-width=\"1.6\" marker-start=\"url(#arrow-gray)\" marker-end=\"url(#arrow-gray)\"/><rect x=\"432\" y=\"219\" width=\"116\" height=\"18\" rx=\"4\" fill=\"#F8FAFC\"/><text x=\"490\" y=\"232\" font-size=\"11\" fill=\"#475569\">UDP 데이터그램 전달</text><rect x=\"14\" y=\"253\" width=\"952\" height=\"35\" rx=\"8\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\"/><g font-size=\"12\" font-weight=\"700\" fill=\"#0F766E\"><text x=\"174\" y=\"275\">스트림별 손실 영향 격리</text><text x=\"490\" y=\"275\">동일 경로의 혼잡 윈도 공유</text><text x=\"806\" y=\"275\">연결 ID 기반 경로 이동·검증</text></g><path d=\"M332 261V280M648 261V280\" stroke=\"#6EE7B7\"/></g></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "QUIC의 4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "영 RTT 연결 재개",
+              "text": "TLS 1.3 통합으로 최초 연결 시 통상 1-RTT 후 요청 전송, 재개 시 0-RTT 조기 데이터 전송 및 재전송 공격 위험에 따른 요청 제한"
+            },
+            {
+              "label": "멀티 스트림",
+              "text": "스트림별 오프셋 기반 순서 보장으로 패킷 손실에 따른 스트림 간 HOL Blocking 해소 및 동일 스트림 내부의 순서 대기 잔존"
+            },
+            {
+              "label": "커넥션 혼잡 제어",
+              "text": "ACK 기반 왕복 시간 추정과 손실 탐지를 통한 혼잡 윈도 조절 및 동일 경로의 혼잡 윈도 공유에 따른 복수 스트림의 전송률 영향"
+            },
+            {
+              "label": "연결 마이그레이션",
+              "text": "Connection ID 기반 연결 식별과 PATH_CHALLENGE·PATH_RESPONSE를 통한 신규 경로 검증 및 경로 변경 시 혼잡 제어 상태 재설정 원칙"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "헤더 압축 의존성",
+              "text": "QPACK 동적 테이블 참조에 따른 헤더 복호화 대기 가능성과 차단 허용 스트림 수 조정"
+            },
+            {
+              "label": "전송 경로 호환성",
+              "text": "방화벽의 UDP 차단 및 NAT 매핑 만료에 대비한 HTTP/2 대체 연결 경로 확보"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "III. 암기 두음과 실무 적용",
+      "subtitle": "HTTP/2 대비 HTTP/3의 구조적 차이와 운영 검증",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "영 · 멀 · 커 · 연",
+          "note": "영 RTT 기반 연결 재개 · 멀티 스트림 기반 손실 영향 격리 · 커넥션 단위 혼잡 제어 · 연결 ID 기반 네트워크 경로 이동",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "HTTP/2와 HTTP/3 기술 비교",
+          "columns": [
+            {
+              "title": "비교 항목",
+              "weight": 0.9
+            },
+            {
+              "title": "HTTP/2",
+              "weight": 1.2
+            },
+            {
+              "title": "HTTP/3",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "전송·보안 계층 구성",
+              "TCP 위에 별도 TLS 계층 구성",
+              "UDP 위에 TLS 1.3 통합 QUIC 구성"
+            ],
+            [
+              "최초 요청 전송 지연",
+              "TCP 및 TLS 1.3 순차 수립 시 통상 2-RTT",
+              "QUIC과 TLS 통합 수립 시 통상 1-RTT"
+            ],
+            [
+              "패킷 손실 영향 범위",
+              "TCP 순서 대기에 따른 전체 스트림 차단",
+              "손실 데이터가 속한 스트림의 순서 대기"
+            ],
+            [
+              "네트워크 경로 변경",
+              "TCP 연결 식별 정보 변경 시 재연결",
+              "Connection ID 기반 기존 연결 유지"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용 및 운영 검증",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "모바일 웹·CDN 환경에서 동일 손실률과 왕복 지연 조건별 HTTP/2 대비 최초 바이트 도착 시간과 페이지 로딩 시간의 95백분위 비교"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "0-RTT 요청 재전송 공격에 대비한 결제·주문 등 상태 변경 요청의 조기 전송 제한 및 암호화된 전송 정보 분석을 위한 qlog 활용"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "핵심 논점 · 연결 수립 지연 단축 · 스트림 간 전송 차단 해소 · 경로 변경 시 연결 연속성 확보"
+}

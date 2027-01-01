@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta name="studycard-build" content="sc6-NW-003-1cq60n4-10485"><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>QUIC 프로토콜과 HTTP/3</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #0F172A;
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#0284C7,#0369A1);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #0284C7; color: #FFFFFF; }
+  .b-cat { background: rgba(255,255,255,0.12); color: #E2E8F0; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #7C3AED; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #38BDF8;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #CBD5E1;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #0284C7;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #0284C7;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #0284C7; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0284C7;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #0284C7;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #0284C7;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">NW</span><span class="badge b-cat">NW · 네트워크</span></div><div class="badge-group"><span class="badge b-imp">중요도: 핵심</span><span class="badge b-diff">난이도: 상</span></div></div><h1 class="hero-title">QUIC 프로토콜과 HTTP/3</h1><div class="hero-eng">QUIC Protocol and HTTP/3</div><div class="hero-sub">UDP 기반 전송 혁신과 HTTP/3의 저지연 통신 구조</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">I. QUIC 프로토콜과 HTTP/3 개요</h2><div class="tier-sub">전송 계층과 보안 계층의 통합을 통한 웹 통신 지연 최소화</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">QUIC은 UDP 기반에 TLS 1.3 핸드셰이크와 신뢰성 전송·다중 스트림을 통합한 전송 프로토콜이며, HTTP/3는 QUIC을 활용하여 연결 지연과 스트림 간 전송 차단을 완화하는 HTTP 규격</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">HTTP/2의 TCP 순서 보장에 따른 스트림 간 HOL Blocking 및 연결 수립 지연</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">초기 연결 왕복 횟수 절감과 무선 네트워크 경로 변경 시 애플리케이션 세션 연속성 확보</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>표준 체계 및 적용 전제</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">표준 체계</div><div class="col-text">RFC 9000의 QUIC 전송 규격과 RFC 9001의 TLS 연동 규격 및 RFC 9114의 HTTP/3 규격</div></div><div class="col-card col-b"><div class="col-label">적용 전제</div><div class="col-text">클라이언트·서버의 HTTP/3 지원과 UDP 통신 경로 확보 및 TLS ALPN을 통한 h3 프로토콜 협상</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">II. QUIC 전송 구조와 핵심 기술요소</h2><div class="tier-sub">연결 수립·스트림 다중화·혼잡 제어·경로 이동의 통합</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>QUIC 프로토콜과 HTTP/3의 저지연 통신 구조</div><div class="diag-canvas"><svg viewBox="0 0 980 300" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow-blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#2563EB"/></marker><marker id="arrow-purple" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#7C3AED"/></marker><marker id="arrow-gray" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#64748B"/></marker><marker id="arrow-teal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#0D9488"/></marker></defs><rect x="1" y="1" width="978" height="298" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/><rect x="14" y="12" width="272" height="232" rx="11" fill="#F8FAFC" stroke="#CBD5E1"/><rect x="694" y="12" width="272" height="232" rx="11" fill="#F8FAFC" stroke="#CBD5E1"/><rect x="300" y="12" width="380" height="232" rx="11" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="5 4"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle" fill="#0F172A"><g font-size="14" font-weight="700"><text x="150" y="32">클라이언트 영역</text><text x="490" y="32">비신뢰 네트워크 영역</text><text x="830" y="32">서버 영역</text></g><rect x="29" y="42" width="242" height="46" rx="7" fill="#EFF6FF" stroke="#93C5FD"/><rect x="709" y="42" width="242" height="46" rx="7" fill="#ECFDF5" stroke="#6EE7B7"/><g font-size="14" font-weight="700"><text x="150" y="60" fill="#2563EB">HTTP/3 클라이언트</text><text x="830" y="60" fill="#0D9488">HTTP/3 서버</text></g><g font-size="11.5" fill="#475569"><text x="150" y="77">요청 스트림 생성·QPACK 압축</text><text x="830" y="77">요청 처리·응답 스트림 생성</text></g><path d="M150 91V112" stroke="#2563EB" stroke-width="1.6" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/><path d="M830 91V112" stroke="#0D9488" stroke-width="1.6" marker-start="url(#arrow-teal)" marker-end="url(#arrow-teal)"/><g font-size="11" fill="#475569"><text x="184" y="105">스트림</text><text x="864" y="105">스트림</text></g><rect x="29" y="115" width="242" height="48" rx="15" fill="#F5F3FF" stroke="#C4B5FD"/><rect x="709" y="115" width="242" height="48" rx="15" fill="#F5F3FF" stroke="#C4B5FD"/><g font-size="14" font-weight="700" fill="#7C3AED"><text x="150" y="134">QUIC 전송</text><text x="830" y="134">QUIC 전송</text></g><g font-size="11.5" fill="#475569"><text x="150" y="151">TLS 1.3 통합·스트림 다중화</text><text x="830" y="151">패킷 보호·스트림별 순서 보장</text></g><path d="M150 166V187M830 166V187" stroke="#7C3AED" stroke-width="1.6" marker-start="url(#arrow-purple)" marker-end="url(#arrow-purple)"/><g font-size="11" fill="#475569"><text x="178" y="180">패킷</text><text x="858" y="180">패킷</text></g><rect x="29" y="190" width="242" height="43" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/><rect x="709" y="190" width="242" height="43" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/><g font-size="13" font-weight="700"><text x="150" y="207">UDP 송수신</text><text x="830" y="207">UDP 송수신</text></g><g font-size="11.5" fill="#475569"><text x="150" y="223">데이터그램 기반 패킷 전달</text><text x="830" y="223">데이터그램 기반 패킷 전달</text></g><rect x="314" y="43" width="352" height="48" rx="7" fill="#F5F3FF" stroke="#C4B5FD"/><text x="490" y="62" font-size="13" font-weight="700" fill="#7C3AED">TLS 1.3 핸드셰이크 · ALPN h3 협상</text><text x="490" y="80" font-size="11.5" fill="#475569">최초 요청 통상 1-RTT · 재개 요청 조건부 0-RTT</text><text x="490" y="109" font-size="11.5" fill="#7C3AED">클라이언트 초기 패킷 · ClientHello</text><path d="M274 119H705" fill="none" stroke="#7C3AED" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-purple)"/><path d="M706 140H275" fill="none" stroke="#7C3AED" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-purple)"/><text x="490" y="155" font-size="11.5" fill="#7C3AED">서버 초기·핸드셰이크 패킷</text><text x="490" y="174" font-size="11.5" font-weight="700">QUIC 1-RTT 패킷 구획</text><rect x="314" y="181" width="352" height="36" rx="4" fill="#EFF6FF" stroke="#93C5FD"/><path d="M376 181V217M462 181V217M540 181V217" stroke="#93C5FD"/><rect x="540" y="182" width="125" height="34" rx="3" fill="#ECFDF5"/><g font-size="11" fill="#0F172A"><text x="345" y="195">플래그</text><text x="345" y="209">1 B</text><text x="419" y="195">목적지 CID</text><text x="419" y="209">0~20 B</text><text x="501" y="195">패킷 번호</text><text x="501" y="209">1~4 B</text><text x="603" y="195">암호화 페이로드</text><text x="603" y="209">가변 길이·인증 태그</text></g><path d="M274 227H706" stroke="#64748B" stroke-width="1.6" marker-start="url(#arrow-gray)" marker-end="url(#arrow-gray)"/><rect x="432" y="219" width="116" height="18" rx="4" fill="#F8FAFC"/><text x="490" y="232" font-size="11" fill="#475569">UDP 데이터그램 전달</text><rect x="14" y="253" width="952" height="35" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/><g font-size="12" font-weight="700" fill="#0F766E"><text x="174" y="275">스트림별 손실 영향 격리</text><text x="490" y="275">동일 경로의 혼잡 윈도 공유</text><text x="806" y="275">연결 ID 기반 경로 이동·검증</text></g><path d="M332 261V280M648 261V280" stroke="#6EE7B7"/></g></svg></div><div class="diag-footnote">핵심 효과 · 연결 수립 지연 단축 · 스트림 간 전송 차단 해소 · 연결 ID 기반 경로 이동 지원 | 운영 유의점 · 0-RTT 재전송 공격 위험과 상태 변경 요청 제한</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>QUIC의 4대 핵심 기술요소</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">영 RTT 연결 재개</span></div><div class="grid-item-body">TLS 1.3 통합으로 최초 연결 시 통상 1-RTT 후 요청 전송, 재개 시 0-RTT 조기 데이터 전송 및 재전송 공격 위험에 따른 요청 제한</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">멀티 스트림</span></div><div class="grid-item-body">스트림별 오프셋 기반 순서 보장으로 패킷 손실에 따른 스트림 간 HOL Blocking 해소 및 동일 스트림 내부의 순서 대기 잔존</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">커넥션 혼잡 제어</span></div><div class="grid-item-body">ACK 기반 왕복 시간 추정과 손실 탐지를 통한 혼잡 윈도 조절 및 동일 경로의 혼잡 윈도 공유에 따른 복수 스트림의 전송률 영향</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">연결 마이그레이션</span></div><div class="grid-item-body">Connection ID 기반 연결 식별과 PATH_CHALLENGE·PATH_RESPONSE를 통한 신규 경로 검증 및 경로 변경 시 혼잡 제어 상태 재설정 원칙</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계·운영 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">헤더 압축 의존성</div><div class="col-text">QPACK 동적 테이블 참조에 따른 헤더 복호화 대기 가능성과 차단 허용 스트림 수 조정</div></div><div class="col-card col-b"><div class="col-label">전송 경로 호환성</div><div class="col-text">방화벽의 UDP 차단 및 NAT 매핑 만료에 대비한 HTTP/2 대체 연결 경로 확보</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">III. 암기 두음과 실무 적용</h2><div class="tier-sub">HTTP/2 대비 HTTP/3의 구조적 차이와 운영 검증</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">영 · 멀 · 커 · 연</div><div class="mem-note">영 RTT 기반 연결 재개 · 멀티 스트림 기반 손실 영향 격리 · 커넥션 단위 혼잡 제어 · 연결 ID 기반 네트워크 경로 이동</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>HTTP/2와 HTTP/3 기술 비교</div><table class="cmp-table"><thead><tr><th>비교 항목</th><th>HTTP/2</th><th>HTTP/3</th></tr></thead><tbody><tr class=""><td class="col-key">전송·보안 계층 구성</td><td class="">TCP 위에 별도 TLS 계층 구성</td><td class="">UDP 위에 TLS 1.3 통합 QUIC 구성</td></tr><tr class="striped"><td class="col-key">최초 요청 전송 지연</td><td class="">TCP 및 TLS 1.3 순차 수립 시 통상 2-RTT</td><td class="">QUIC과 TLS 통합 수립 시 통상 1-RTT</td></tr><tr class=""><td class="col-key">패킷 손실 영향 범위</td><td class="">TCP 순서 대기에 따른 전체 스트림 차단</td><td class="">손실 데이터가 속한 스트림의 순서 대기</td></tr><tr class="striped"><td class="col-key">네트워크 경로 변경</td><td class="">TCP 연결 식별 정보 변경 시 재연결</td><td class="">Connection ID 기반 기존 연결 유지</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>실무 적용 및 운영 검증</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">모바일 웹·CDN 환경에서 동일 손실률과 왕복 지연 조건별 HTTP/2 대비 최초 바이트 도착 시간과 페이지 로딩 시간의 95백분위 비교</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">0-RTT 요청 재전송 공격에 대비한 결제·주문 등 상태 변경 요청의 조기 전송 제한 및 암호화된 전송 정보 분석을 위한 qlog 활용</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>핵심 논점 · 연결 수립 지연 단축 · 스트림 간 전송 차단 해소 · 경로 변경 시 연결 연속성 확보</span><span class="footer-right">TECH NOTE 012</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>
