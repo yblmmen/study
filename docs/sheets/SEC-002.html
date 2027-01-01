@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>접근제어 모델(BLP, Biba, Clark-Wilson, Chinese Wall)</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#0F766E,#14B8A6);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #0F172A; color: #FFFFFF; }
+  .b-cat { background: #EFF6FF; color: #0F766E; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #0284C7; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0F766E;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #475569;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #0F766E;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #0F766E;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #0F766E; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0F766E;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #0F766E;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #0F766E;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">SEC</span><span class="badge b-cat">SEC · 보안</span></div><div class="badge-group"><span class="badge b-imp">중요도: 심화</span><span class="badge b-diff">난이도: 중</span></div></div><h1 class="hero-title">접근제어 모델(BLP, Biba, Clark-Wilson, Chinese Wall)</h1><div class="hero-eng">Access Control Models: BLP, Biba, Clark-Wilson, Chinese Wall</div><div class="hero-sub">기밀성·무결성·직무분리·이해충돌 회피 중심의 형식적 접근제어 정책 비교</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">Tier I 개요 및 핵심 정의</h2><div class="tier-sub">접근제어 모델의 개념과 적용 전제</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">군사·상업 보안 요구에 따른 주체-객체 접근 규칙의 수학적 모델화, BLP 기밀성·Biba 무결성·Clark-Wilson 트랜잭션 무결성·Chinese Wall 이해충돌 회피 및 Access Matrix 권한 표현의 형식적 통제</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">임의 접근제어의 정보 흐름 통제 부재, 상업 환경의 무결성·직무분리·이해충돌 요구 대두</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">보안 등급·무결성 등급·트랜잭션 절차·충돌 클래스 기반 허가된 접근만 강제</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>적용 전제 및 설계 목표</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">적용 전제</div><div class="col-text">주체·객체 보안등급, 무결성 등급, CDI/UDI·TP·IVP, 이해충돌 클래스 등 형식적 레이블 부여</div></div><div class="col-card col-b"><div class="col-label">설계 목표</div><div class="col-text">기밀성·무결성·직무분리·이해충돌 회피의 정책 증명 가능성과 우회 방지</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">Tier II 개념도 및 핵심 기술요소</h2><div class="tier-sub">모델별 접근 규칙과 설계·운영 고려사항</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>접근제어 모델 비교: BLP·Biba·Clark-Wilson·Chinese Wall</div><div class="diag-canvas"><svg viewBox="0 0 980 300" font-family="Noto Sans KR, sans-serif" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="980" height="300" fill="#F8FAFC"/><rect x="16" y="16" width="948" height="268" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" rx="12"/><text x="490" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">접근제어 모델 비교</text><text x="490" y="62" text-anchor="middle" font-size="11" fill="#64748B">규칙 · 보호 목표 · 대표 한계 기준</text><rect x="36" y="72" width="214" height="42" rx="8" fill="#EFF6FF" stroke="#93C5FD"/><text x="143" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Bell-LaPadula</text><text x="143" y="109" text-anchor="middle" font-size="11" fill="#475569">기밀성 모델</text><rect x="36" y="120" width="214" height="148" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/><text x="48" y="134" font-size="11" fill="#64748B">핵심 규칙</text><circle cx="48" cy="146" r="2.5" fill="#2563EB"/><text x="58" y="150" font-size="11" fill="#0F172A">No Read Up</text><circle cx="48" cy="162" r="2.5" fill="#2563EB"/><text x="58" y="166" font-size="11" fill="#0F172A">No Write Down</text><text x="48" y="184" font-size="11" fill="#64748B">보호 목표</text><text x="58" y="200" font-size="11" fill="#0F172A">기밀성</text><text x="48" y="218" font-size="11" fill="#DC2626">대표 한계</text><text x="58" y="234" font-size="11" fill="#0F172A">무결성 저하 우려</text><rect x="266" y="72" width="214" height="42" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/><text x="373" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Biba</text><text x="373" y="109" text-anchor="middle" font-size="11" fill="#475569">무결성 모델</text><rect x="266" y="120" width="214" height="148" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/><text x="278" y="134" font-size="11" fill="#64748B">핵심 규칙</text><circle cx="278" cy="146" r="2.5" fill="#0D9488"/><text x="288" y="150" font-size="11" fill="#0F172A">No Read Down</text><circle cx="278" cy="162" r="2.5" fill="#0D9488"/><text x="288" y="166" font-size="11" fill="#0F172A">No Write Up</text><text x="278" y="184" font-size="11" fill="#64748B">보호 목표</text><text x="288" y="200" font-size="11" fill="#0F172A">무결성</text><text x="278" y="218" font-size="11" fill="#DC2626">대표 한계</text><text x="288" y="234" font-size="11" fill="#0F172A">기밀성 유출 통제 부재</text><rect x="496" y="72" width="214" height="42" rx="8" fill="#F5F3FF" stroke="#C4B5FD"/><text x="603" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Clark-Wilson</text><text x="603" y="109" text-anchor="middle" font-size="11" fill="#475569">트랜잭션 무결성</text><rect x="496" y="120" width="214" height="148" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/><text x="508" y="134" font-size="11" fill="#64748B">핵심 규칙</text><circle cx="508" cy="146" r="2.5" fill="#7C3AED"/><text x="518" y="150" font-size="11" fill="#0F172A">CDI·UDI 분리</text><circle cx="508" cy="162" r="2.5" fill="#7C3AED"/><text x="518" y="166" font-size="11" fill="#0F172A">TP·IVP 검증</text><text x="508" y="184" font-size="11" fill="#64748B">보호 목표</text><text x="518" y="200" font-size="11" fill="#0F172A">트랜잭션 무결성</text><text x="508" y="218" font-size="11" fill="#DC2626">대표 한계</text><text x="518" y="234" font-size="11" fill="#0F172A">정책 정의 복잡</text><rect x="726" y="72" width="214" height="42" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/><text x="833" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Chinese Wall</text><text x="833" y="109" text-anchor="middle" font-size="11" fill="#475569">이해충돌 회피</text><rect x="726" y="120" width="214" height="148" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/><text x="738" y="134" font-size="11" fill="#64748B">핵심 규칙</text><circle cx="738" cy="146" r="2.5" fill="#475569"/><text x="748" y="150" font-size="11" fill="#0F172A">이해충돌 클래스</text><circle cx="738" cy="162" r="2.5" fill="#475569"/><text x="748" y="166" font-size="11" fill="#0F172A">접근 이력 차단</text><text x="738" y="184" font-size="11" fill="#64748B">보호 목표</text><text x="748" y="200" font-size="11" fill="#0F172A">이해충돌 회피</text><text x="738" y="218" font-size="11" fill="#DC2626">대표 한계</text><text x="748" y="234" font-size="11" fill="#0F172A">동적 상태 관리 부담</text><text x="490" y="278" text-anchor="middle" font-size="10.5" fill="#94A3B8">4개 모델 독립 비교 · 인과 간선 없음</text></svg></div><div class="diag-footnote">BLP·Biba·Clark-Wilson·Chinese Wall 비교 학습용</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>4대 핵심 기술요소</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">Bell-LaPadula</span></div><div class="grid-item-body">보안등급 주체-객체 비교 기반 No Read Up·No Write Down 강제, 하위 등급 쓰기 금지로 기밀성 보호, 무결성 훼손 우려</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">Biba</span></div><div class="grid-item-body">무결성 등급 역방향 No Read Down·No Write Up 적용, 하위 데이터 읽기·상위 데이터 쓰기 차단으로 무결성 유지, 기밀성 유출 통제 부재</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">Clark-Wilson</span></div><div class="grid-item-body">CDI/UDI 분리와 TP·IVP 기반 잘 형성된 트랜잭션 및 직무분리 강제, 비정상 변경 최소화와 무결성 검증 절차 명시</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">Chinese Wall</span></div><div class="grid-item-body">Brewer-Nash 이해충돌 클래스와 기업 데이터셋 매핑, 접근 이력 기반 동적 차단으로 이전 고객 정보 활용 신규 고객 서비스 제한</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계·운영 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">정책 선택 기준</div><div class="col-text">기밀성 우선 시 BLP, 무결성·트랜잭션 무결성 시 Biba·Clark-Wilson, 다중 고객 서비스 시 Chinese Wall 병용</div></div><div class="col-card col-b"><div class="col-label">검증·운영 위험</div><div class="col-text">보안등급·무결성 등급·CDI/TP 정의 누락 시 우회 가능, 접근 이력 관리 부재 시 충돌 탐지 실패</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">Tier III 실전 암기 두음·비교·실무 적용</h2><div class="tier-sub">암기 두음과 모델 비교, 실무 적용 포인트</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">벨기 · 비무 · 클거 · 행주열객 · 만충</div><div class="mem-note">벨기 BLP 기밀성 NRU/NWD, 비무 Biba 무결성 NRD/NWU, 클거 Clark-Wilson CDI·TP·IVP 거래 무결성, 행주열객 Access Matrix 행 주체·열 객체 권한, 만충 Chinese Wall 이해충돌 분리</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>접근제어 모델 비교</div><table class="cmp-table"><thead><tr><th>모델</th><th>핵심 규칙</th><th>보호 목표</th><th>대표 한계</th></tr></thead><tbody><tr class=""><td class="col-key">Bell-LaPadula</td><td class="">No Read Up·No Write Down</td><td class="">기밀성</td><td class="">무결성 저하 우려</td></tr><tr class="striped"><td class="col-key">Biba</td><td class="">No Read Down·No Write Up</td><td class="">무결성</td><td class="">기밀성 유출 통제 부재</td></tr><tr class=""><td class="col-key">Clark-Wilson</td><td class="">CDI·UDI 분리, TP·IVP 검증</td><td class="">트랜잭션 무결성·직무분리</td><td class="">정책 정의 복잡</td></tr><tr class="striped"><td class="col-key">Chinese Wall</td><td class="">이해충돌 클래스 접근 이력 차단</td><td class="">상업적 이해충돌 회피</td><td class="">동적 상태 관리 부담</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>실무 적용 및 운영 리스크</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">군사 기밀 시스템 BLP, 금융 거래 원장 Clark-Wilson, 다중 고객 컨설팅 Chinese Wall, Access Matrix로 권한 감사</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">모델 혼합 시 등급·트랜잭션·이해충돌 정책 충돌 가능, 접근 이력·CDI 정의 미비 시 통제 우회 및 과도한 권한 누적</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>BLP·Biba·Clark-Wilson·Chinese Wall·Access Matrix 비교 학습용</span><span class="footer-right">TECH NOTE 006</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>

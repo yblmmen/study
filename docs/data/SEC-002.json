@@ -1,0 +1,233 @@
+{
+  "schema_version": "4.2",
+  "topic": "접근제어 모델(BLP, Biba, Clark-Wilson, Chinese Wall)",
+  "domain_code": "SEC",
+  "domain_name": "보안",
+  "category": "SEC · 보안",
+  "english_title": "Access Control Models: BLP, Biba, Clark-Wilson, Chinese Wall",
+  "subtitle": "기밀성·무결성·직무분리·이해충돌 회피 중심의 형식적 접근제어 정책 비교",
+  "importance": "심화",
+  "difficulty": "중",
+  "note_id": "006",
+  "sections": [
+    {
+      "title": "Tier I 개요 및 핵심 정의",
+      "subtitle": "접근제어 모델의 개념과 적용 전제",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "군사·상업 보안 요구에 따른 주체-객체 접근 규칙의 수학적 모델화, BLP 기밀성·Biba 무결성·Clark-Wilson 트랜잭션 무결성·Chinese Wall 이해충돌 회피 및 Access Matrix 권한 표현의 형식적 통제",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "임의 접근제어의 정보 흐름 통제 부재, 상업 환경의 무결성·직무분리·이해충돌 요구 대두"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "보안 등급·무결성 등급·트랜잭션 절차·충돌 클래스 기반 허가된 접근만 강제"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "적용 전제 및 설계 목표",
+          "items": [
+            {
+              "label": "적용 전제",
+              "text": "주체·객체 보안등급, 무결성 등급, CDI/UDI·TP·IVP, 이해충돌 클래스 등 형식적 레이블 부여"
+            },
+            {
+              "label": "설계 목표",
+              "text": "기밀성·무결성·직무분리·이해충돌 회피의 정책 증명 가능성과 우회 방지"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tier II 개념도 및 핵심 기술요소",
+      "subtitle": "모델별 접근 규칙과 설계·운영 고려사항",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "접근제어 모델 비교: BLP·Biba·Clark-Wilson·Chinese Wall",
+          "panels": [
+            {
+              "title": "접근제어 모델 4종 비교",
+              "kind": "compare",
+              "diagram_type": "comparison_columns",
+              "nodes": [
+                {
+                  "id": "blp",
+                  "title": "Bell-LaPadula",
+                  "detail": "No Read Up·No Write Down",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "기밀성 모델"
+                },
+                {
+                  "id": "biba",
+                  "title": "Biba",
+                  "detail": "No Read Down·No Write Up",
+                  "shape": "box",
+                  "tone": "teal",
+                  "tier": 0,
+                  "lane": 1,
+                  "group": "무결성 모델"
+                },
+                {
+                  "id": "clark_wilson",
+                  "title": "Clark-Wilson",
+                  "detail": "CDI·UDI 분리, TP·IVP 검증",
+                  "shape": "box",
+                  "tone": "purple",
+                  "tier": 0,
+                  "lane": 2,
+                  "group": "트랜잭션 무결성"
+                },
+                {
+                  "id": "chinese_wall",
+                  "title": "Chinese Wall",
+                  "detail": "이해충돌 클래스 접근 이력 차단",
+                  "shape": "box",
+                  "tone": "gray",
+                  "tier": 0,
+                  "lane": 3,
+                  "group": "이해충돌 회피"
+                }
+              ],
+              "edges": [],
+              "note": "규칙·보호 목표·한계 기준 4개 모델 독립 비교, 인과 간선 없이 병렬 배치",
+              "visual_data": {
+                "equation": "",
+                "equation_caption": "",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "BLP·Biba·Clark-Wilson·Chinese Wall 비교 학습용",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 300\" font-family=\"Noto Sans KR, sans-serif\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"0\" y=\"0\" width=\"980\" height=\"300\" fill=\"#F8FAFC\"/><rect x=\"16\" y=\"16\" width=\"948\" height=\"268\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\" stroke-width=\"1.5\" rx=\"12\"/><text x=\"490\" y=\"44\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0F172A\">접근제어 모델 비교</text><text x=\"490\" y=\"62\" text-anchor=\"middle\" font-size=\"11\" fill=\"#64748B\">규칙 · 보호 목표 · 대표 한계 기준</text><rect x=\"36\" y=\"72\" width=\"214\" height=\"42\" rx=\"8\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><text x=\"143\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0F172A\">Bell-LaPadula</text><text x=\"143\" y=\"109\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">기밀성 모델</text><rect x=\"36\" y=\"120\" width=\"214\" height=\"148\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#E2E8F0\"/><text x=\"48\" y=\"134\" font-size=\"11\" fill=\"#64748B\">핵심 규칙</text><circle cx=\"48\" cy=\"146\" r=\"2.5\" fill=\"#2563EB\"/><text x=\"58\" y=\"150\" font-size=\"11\" fill=\"#0F172A\">No Read Up</text><circle cx=\"48\" cy=\"162\" r=\"2.5\" fill=\"#2563EB\"/><text x=\"58\" y=\"166\" font-size=\"11\" fill=\"#0F172A\">No Write Down</text><text x=\"48\" y=\"184\" font-size=\"11\" fill=\"#64748B\">보호 목표</text><text x=\"58\" y=\"200\" font-size=\"11\" fill=\"#0F172A\">기밀성</text><text x=\"48\" y=\"218\" font-size=\"11\" fill=\"#DC2626\">대표 한계</text><text x=\"58\" y=\"234\" font-size=\"11\" fill=\"#0F172A\">무결성 저하 우려</text><rect x=\"266\" y=\"72\" width=\"214\" height=\"42\" rx=\"8\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\"/><text x=\"373\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0F172A\">Biba</text><text x=\"373\" y=\"109\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">무결성 모델</text><rect x=\"266\" y=\"120\" width=\"214\" height=\"148\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#E2E8F0\"/><text x=\"278\" y=\"134\" font-size=\"11\" fill=\"#64748B\">핵심 규칙</text><circle cx=\"278\" cy=\"146\" r=\"2.5\" fill=\"#0D9488\"/><text x=\"288\" y=\"150\" font-size=\"11\" fill=\"#0F172A\">No Read Down</text><circle cx=\"278\" cy=\"162\" r=\"2.5\" fill=\"#0D9488\"/><text x=\"288\" y=\"166\" font-size=\"11\" fill=\"#0F172A\">No Write Up</text><text x=\"278\" y=\"184\" font-size=\"11\" fill=\"#64748B\">보호 목표</text><text x=\"288\" y=\"200\" font-size=\"11\" fill=\"#0F172A\">무결성</text><text x=\"278\" y=\"218\" font-size=\"11\" fill=\"#DC2626\">대표 한계</text><text x=\"288\" y=\"234\" font-size=\"11\" fill=\"#0F172A\">기밀성 유출 통제 부재</text><rect x=\"496\" y=\"72\" width=\"214\" height=\"42\" rx=\"8\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><text x=\"603\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0F172A\">Clark-Wilson</text><text x=\"603\" y=\"109\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">트랜잭션 무결성</text><rect x=\"496\" y=\"120\" width=\"214\" height=\"148\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#E2E8F0\"/><text x=\"508\" y=\"134\" font-size=\"11\" fill=\"#64748B\">핵심 규칙</text><circle cx=\"508\" cy=\"146\" r=\"2.5\" fill=\"#7C3AED\"/><text x=\"518\" y=\"150\" font-size=\"11\" fill=\"#0F172A\">CDI·UDI 분리</text><circle cx=\"508\" cy=\"162\" r=\"2.5\" fill=\"#7C3AED\"/><text x=\"518\" y=\"166\" font-size=\"11\" fill=\"#0F172A\">TP·IVP 검증</text><text x=\"508\" y=\"184\" font-size=\"11\" fill=\"#64748B\">보호 목표</text><text x=\"518\" y=\"200\" font-size=\"11\" fill=\"#0F172A\">트랜잭션 무결성</text><text x=\"508\" y=\"218\" font-size=\"11\" fill=\"#DC2626\">대표 한계</text><text x=\"518\" y=\"234\" font-size=\"11\" fill=\"#0F172A\">정책 정의 복잡</text><rect x=\"726\" y=\"72\" width=\"214\" height=\"42\" rx=\"8\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/><text x=\"833\" y=\"94\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0F172A\">Chinese Wall</text><text x=\"833\" y=\"109\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">이해충돌 회피</text><rect x=\"726\" y=\"120\" width=\"214\" height=\"148\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#E2E8F0\"/><text x=\"738\" y=\"134\" font-size=\"11\" fill=\"#64748B\">핵심 규칙</text><circle cx=\"738\" cy=\"146\" r=\"2.5\" fill=\"#475569\"/><text x=\"748\" y=\"150\" font-size=\"11\" fill=\"#0F172A\">이해충돌 클래스</text><circle cx=\"738\" cy=\"162\" r=\"2.5\" fill=\"#475569\"/><text x=\"748\" y=\"166\" font-size=\"11\" fill=\"#0F172A\">접근 이력 차단</text><text x=\"738\" y=\"184\" font-size=\"11\" fill=\"#64748B\">보호 목표</text><text x=\"748\" y=\"200\" font-size=\"11\" fill=\"#0F172A\">이해충돌 회피</text><text x=\"738\" y=\"218\" font-size=\"11\" fill=\"#DC2626\">대표 한계</text><text x=\"748\" y=\"234\" font-size=\"11\" fill=\"#0F172A\">동적 상태 관리 부담</text><text x=\"490\" y=\"278\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#94A3B8\">4개 모델 독립 비교 · 인과 간선 없음</text></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "Bell-LaPadula",
+              "text": "보안등급 주체-객체 비교 기반 No Read Up·No Write Down 강제, 하위 등급 쓰기 금지로 기밀성 보호, 무결성 훼손 우려"
+            },
+            {
+              "label": "Biba",
+              "text": "무결성 등급 역방향 No Read Down·No Write Up 적용, 하위 데이터 읽기·상위 데이터 쓰기 차단으로 무결성 유지, 기밀성 유출 통제 부재"
+            },
+            {
+              "label": "Clark-Wilson",
+              "text": "CDI/UDI 분리와 TP·IVP 기반 잘 형성된 트랜잭션 및 직무분리 강제, 비정상 변경 최소화와 무결성 검증 절차 명시"
+            },
+            {
+              "label": "Chinese Wall",
+              "text": "Brewer-Nash 이해충돌 클래스와 기업 데이터셋 매핑, 접근 이력 기반 동적 차단으로 이전 고객 정보 활용 신규 고객 서비스 제한"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "정책 선택 기준",
+              "text": "기밀성 우선 시 BLP, 무결성·트랜잭션 무결성 시 Biba·Clark-Wilson, 다중 고객 서비스 시 Chinese Wall 병용"
+            },
+            {
+              "label": "검증·운영 위험",
+              "text": "보안등급·무결성 등급·CDI/TP 정의 누락 시 우회 가능, 접근 이력 관리 부재 시 충돌 탐지 실패"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tier III 실전 암기 두음·비교·실무 적용",
+      "subtitle": "암기 두음과 모델 비교, 실무 적용 포인트",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "벨기 · 비무 · 클거 · 행주열객 · 만충",
+          "note": "벨기 BLP 기밀성 NRU/NWD, 비무 Biba 무결성 NRD/NWU, 클거 Clark-Wilson CDI·TP·IVP 거래 무결성, 행주열객 Access Matrix 행 주체·열 객체 권한, 만충 Chinese Wall 이해충돌 분리",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "접근제어 모델 비교",
+          "columns": [
+            {
+              "title": "모델",
+              "weight": 0.9
+            },
+            {
+              "title": "핵심 규칙",
+              "weight": 1.2
+            },
+            {
+              "title": "보호 목표",
+              "weight": 1.2
+            },
+            {
+              "title": "대표 한계",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "Bell-LaPadula",
+              "No Read Up·No Write Down",
+              "기밀성",
+              "무결성 저하 우려"
+            ],
+            [
+              "Biba",
+              "No Read Down·No Write Up",
+              "무결성",
+              "기밀성 유출 통제 부재"
+            ],
+            [
+              "Clark-Wilson",
+              "CDI·UDI 분리, TP·IVP 검증",
+              "트랜잭션 무결성·직무분리",
+              "정책 정의 복잡"
+            ],
+            [
+              "Chinese Wall",
+              "이해충돌 클래스 접근 이력 차단",
+              "상업적 이해충돌 회피",
+              "동적 상태 관리 부담"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용 및 운영 리스크",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "군사 기밀 시스템 BLP, 금융 거래 원장 Clark-Wilson, 다중 고객 컨설팅 Chinese Wall, Access Matrix로 권한 감사"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "모델 혼합 시 등급·트랜잭션·이해충돌 정책 충돌 가능, 접근 이력·CDI 정의 미비 시 통제 우회 및 과도한 권한 누적"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "BLP·Biba·Clark-Wilson·Chinese Wall·Access Matrix 비교 학습용"
+}
