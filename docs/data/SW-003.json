@@ -1,0 +1,290 @@
+{
+  "schema_version": "4.2",
+  "topic": "Property-Based Testing(속성 기반 테스트)",
+  "domain_code": "SW",
+  "domain_name": "소프트웨어공학",
+  "category": "SW · 소프트웨어공학",
+  "english_title": "Property-Based Testing",
+  "subtitle": "속성 기반 테스트의 입력 생성과 반례 축소 메커니즘",
+  "importance": "심화",
+  "difficulty": "중",
+  "note_id": "015",
+  "sections": [
+    {
+      "title": "속성 기반 테스트의 개요 및 핵심 정의",
+      "subtitle": "입력 공간 탐색과 불변 속성 중심의 소프트웨어 검증",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "입력 도메인의 제약조건에 따라 다양한 테스트 데이터를 자동 생성하고, 실행 결과가 명세된 속성을 만족하는지 반복 판정하여 결함 유발 반례를 탐색·축소하는 테스트 기법",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "개발자가 선정한 예제 중심 테스트의 경계조건 누락과 복합 입력 조합 탐색 한계 극복"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "개별 입력의 기대값 작성 부담 완화 및 일반화된 명세를 통한 잠재 결함의 조기 발견"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "적용 전제 및 설계 목표",
+          "items": [
+            {
+              "label": "적용 전제",
+              "text": "입력 도메인의 유효성 제약과 실행 결과의 정당성을 판별할 수 있는 독립적인 테스트 오라클 정의"
+            },
+            {
+              "label": "설계 목표",
+              "text": "경계값·특이값의 출현 빈도와 입력 크기 조절을 통한 제한된 실행 예산 내 결함 탐색 효율 극대화"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "속성 기반 테스트의 핵심 기술요소",
+      "subtitle": "생성·실행·판정·축소 단계별 검증 메커니즘",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "속성 기반 테스트(Property-Based Testing)",
+          "panels": [
+            {
+              "title": "입력 생성과 실패 반례 축소 메커니즘",
+              "kind": "flow",
+              "diagram_type": "semantic_stageboard",
+              "nodes": [
+                {
+                  "id": "generate",
+                  "title": "입력 생성기",
+                  "detail": "도메인 제약 기반 유효 표본 생성",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "입력 생성"
+                },
+                {
+                  "id": "execute",
+                  "title": "테스트 대상 실행",
+                  "detail": "대상 함수 또는 상태 모델 실행",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 1,
+                  "lane": 0,
+                  "group": "대상 실행"
+                },
+                {
+                  "id": "judge",
+                  "title": "불변 속성 판정",
+                  "detail": "명세 속성과 실행 결과 대조",
+                  "shape": "diamond",
+                  "tone": "purple",
+                  "tier": 2,
+                  "lane": 0,
+                  "group": "속성 검증"
+                },
+                {
+                  "id": "shrink",
+                  "title": "반례 축소",
+                  "detail": "실패 입력의 크기·값 단계적 축소",
+                  "shape": "round",
+                  "tone": "purple",
+                  "tier": 3,
+                  "lane": 0,
+                  "group": "반례 탐색"
+                },
+                {
+                  "id": "record",
+                  "title": "축소 반례 기록",
+                  "detail": "반례·난수 시드·실행 환경 저장",
+                  "shape": "cylinder",
+                  "tone": "teal",
+                  "tier": 3,
+                  "lane": 1,
+                  "group": "재현성 확보"
+                }
+              ],
+              "edges": [
+                {
+                  "from_id": "generate",
+                  "to_id": "execute",
+                  "label": "표본",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "execute",
+                  "to_id": "judge",
+                  "label": "결과",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "judge",
+                  "to_id": "generate",
+                  "label": "통과",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "teal",
+                  "role": "feedback"
+                },
+                {
+                  "from_id": "judge",
+                  "to_id": "shrink",
+                  "label": "위반",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "condition_branch"
+                },
+                {
+                  "from_id": "shrink",
+                  "to_id": "execute",
+                  "label": "재실행",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "purple",
+                  "role": "feedback"
+                },
+                {
+                  "from_id": "shrink",
+                  "to_id": "record",
+                  "label": "축소종료",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "teal",
+                  "role": "main_flow"
+                }
+              ],
+              "note": "암기 두음 생·실·판·축 | 실행 예산 내 반복 탐색 및 동일 속성 위반 유지",
+              "visual_data": {
+                "equation": "",
+                "equation_caption": "",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "유한 표본 탐색에 따른 정확성 보장 한계 및 축소 반례의 전역 최소성 미보장",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 265\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrow-blue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#2563EB\"/></marker><marker id=\"arrow-teal\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#0D9488\"/></marker><marker id=\"arrow-purple\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#7C3AED\"/></marker></defs><rect x=\"1\" y=\"1\" width=\"978\" height=\"263\" rx=\"14\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><path d=\"M478 65V32H101V65\" fill=\"none\" stroke=\"#0D9488\" stroke-width=\"1.8\" stroke-dasharray=\"5 4\" marker-end=\"url(#arrow-teal)\"/><rect x=\"193\" y=\"17\" width=\"193\" height=\"28\" rx=\"14\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\"/><text x=\"289.5\" y=\"35\" font-size=\"12\" font-weight=\"bold\" fill=\"#0D9488\">통과 · 실행 예산 내 반복 생성</text><rect x=\"20\" y=\"66\" width=\"162\" height=\"92\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><path d=\"M30 66H172Q182 66 182 76V97H20V76Q20 66 30 66Z\" fill=\"#2563EB\"/><text x=\"101\" y=\"87\" fill=\"#FFFFFF\" font-size=\"14\" font-weight=\"bold\">01 입력 생성기</text><text x=\"101\" y=\"119\" font-size=\"12\" fill=\"#0F172A\">자료형·범위·구조 제약</text><text x=\"101\" y=\"139\" font-size=\"12\" fill=\"#475569\">유효 입력 표본 생성</text><path d=\"M182 112H219\" stroke=\"#2563EB\" stroke-width=\"1.8\" fill=\"none\" marker-end=\"url(#arrow-blue)\"/><text x=\"201\" y=\"103\" font-size=\"11\" fill=\"#2563EB\">표본</text><rect x=\"221\" y=\"66\" width=\"160\" height=\"92\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><path d=\"M231 66H371Q381 66 381 76V97H221V76Q221 66 231 66Z\" fill=\"#2563EB\"/><text x=\"301\" y=\"87\" font-size=\"14\" font-weight=\"bold\" fill=\"#FFFFFF\">02 테스트 대상 실행</text><text x=\"301\" y=\"119\" font-size=\"12\" fill=\"#0F172A\">대상 함수 실행</text><text x=\"301\" y=\"139\" font-size=\"12\" fill=\"#475569\">상태 모델·명령 적용</text><path d=\"M381 112H405\" stroke=\"#2563EB\" stroke-width=\"1.8\" fill=\"none\" marker-end=\"url(#arrow-blue)\"/><text x=\"394\" y=\"102\" font-size=\"11\" fill=\"#2563EB\">결과</text><path d=\"M478 65L550 112L478 159L406 112Z\" fill=\"#F5F3FF\" stroke=\"#7C3AED\" stroke-width=\"1.7\"/><text x=\"478\" y=\"103\" font-size=\"13\" font-weight=\"bold\" fill=\"#7C3AED\">03 속성 판정</text><text x=\"478\" y=\"122\" font-size=\"11\" fill=\"#0F172A\">불변 속성</text><text x=\"478\" y=\"137\" font-size=\"11\" fill=\"#475569\">충족 여부</text><path d=\"M550 112H588\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"1.8\" marker-end=\"url(#arrow-purple)\"/><text x=\"569\" y=\"103\" font-size=\"11\" fill=\"#7C3AED\">위반</text><rect x=\"590\" y=\"66\" width=\"158\" height=\"92\" rx=\"10\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><path d=\"M600 66H738Q748 66 748 76V97H590V76Q590 66 600 66Z\" fill=\"#7C3AED\"/><text x=\"669\" y=\"87\" font-size=\"14\" font-weight=\"bold\" fill=\"#FFFFFF\">04 반례 축소</text><text x=\"669\" y=\"119\" font-size=\"12\" fill=\"#0F172A\">입력 크기·값·명령 수</text><text x=\"669\" y=\"139\" font-size=\"12\" fill=\"#475569\">단계적 축소 후보 생성</text><path d=\"M748 112H805\" fill=\"none\" stroke=\"#0D9488\" stroke-width=\"1.8\" marker-end=\"url(#arrow-teal)\"/><text x=\"777\" y=\"103\" font-size=\"11\" fill=\"#0D9488\">축소종료</text><path d=\"M807 78C807 62 957 62 957 78V146C957 162 807 162 807 146Z\" fill=\"#ECFDF5\" stroke=\"#0D9488\" stroke-width=\"1.4\"/><ellipse cx=\"882\" cy=\"78\" rx=\"75\" ry=\"12\" fill=\"#CCFBF1\" stroke=\"#0D9488\" stroke-width=\"1.4\"/><text x=\"882\" y=\"108\" font-size=\"14\" font-weight=\"bold\" fill=\"#0F172A\">축소 반례 기록</text><text x=\"882\" y=\"127\" font-size=\"12\" fill=\"#475569\">반례·난수 시드</text><text x=\"882\" y=\"143\" font-size=\"12\" fill=\"#475569\">실행 환경 저장</text><path d=\"M669 158V187H301V159\" fill=\"none\" stroke=\"#7C3AED\" stroke-width=\"1.8\" stroke-dasharray=\"5 4\" marker-end=\"url(#arrow-purple)\"/><rect x=\"372\" y=\"174\" width=\"226\" height=\"26\" rx=\"13\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><text x=\"485\" y=\"191\" font-size=\"12\" font-weight=\"bold\" fill=\"#7C3AED\">재실행 · 동일 속성 위반 여부 확인</text><rect x=\"20\" y=\"214\" width=\"940\" height=\"36\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\"/><rect x=\"20\" y=\"214\" width=\"150\" height=\"36\" rx=\"8\" fill=\"#0F172A\"/><text x=\"95\" y=\"237\" font-size=\"13\" font-weight=\"bold\" fill=\"#FFFFFF\">생 · 실 · 판 · 축</text><text x=\"302\" y=\"237\" font-size=\"12\" font-weight=\"bold\" fill=\"#2563EB\">생성 품질 | 경계값·분포 관리</text><path d=\"M433 222V242M691 222V242\" stroke=\"#CBD5E1\"/><text x=\"562\" y=\"237\" font-size=\"12\" font-weight=\"bold\" fill=\"#7C3AED\">판별력 | 독립적 속성 명세</text><text x=\"825\" y=\"237\" font-size=\"12\" font-weight=\"bold\" fill=\"#0D9488\">재현성 | 축소 반례의 회귀 테스트 등록</text></g></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "입력 생성기",
+              "text": "자료형·범위·구조 제약을 조합한 생성기(Generator)로 입력 표본 생성 및 과도한 사후 필터링에 따른 유효 표본 부족 방지"
+            },
+            {
+              "label": "상태 모델 기반 실행",
+              "text": "참조 모델의 사전조건에 부합하는 명령 시퀀스를 생성하여 실제 시스템과 모델에 순차 적용하고 초기 상태 불일치에 따른 오판 방지"
+            },
+            {
+              "label": "불변 속성 판정",
+              "text": "정렬 결과의 순서성·원소별 출현 횟수 보존 등 복수 속성(Property)을 실행 결과와 대조하여 단일 속성의 결함 미탐지 위험 완화"
+            },
+            {
+              "label": "반례 축소",
+              "text": "실패 입력의 크기·값·명령 수를 단계적으로 줄이며 동일 속성 위반을 재확인하는 축소(Shrinking) 과정과 전역 최소 반례 탐색의 한계"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "생성 품질 관리",
+              "text": "입력 유형별 분포·경계값 도달률·표본 폐기율 측정을 통한 생성기 편향 식별 및 가중치 조정"
+            },
+            {
+              "label": "실패 재현성 확보",
+              "text": "난수 시드·축소 반례·실행 환경 기록과 외부 의존성 격리를 통한 비결정적 실패 원인 추적"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "실전 암기 및 테스트 기법 비교",
+      "subtitle": "예제 기반 테스트와의 차이점 및 실무 적용 전략",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "생 · 실 · 판 · 축",
+          "note": "생성기로 유효 입력 생성 → 대상 함수·상태 모델 실행 → 명세 기반 속성 만족 여부 판정 → 실패를 유지하는 반례 축소",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "예제 기반 테스트와 속성 기반 테스트 비교",
+          "columns": [
+            {
+              "title": "비교 기준",
+              "weight": 0.9
+            },
+            {
+              "title": "예제 기반 테스트",
+              "weight": 1.2
+            },
+            {
+              "title": "속성 기반 테스트",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "테스트 입력 구성",
+              "개발자가 선정한 개별 입력 사례",
+              "도메인 제약 기반 자동 생성 표본"
+            ],
+            [
+              "정상 여부 판정 기준",
+              "사례별 기대값과 실제 결과 대조",
+              "일반화된 속성과 실행 결과 대조"
+            ],
+            [
+              "결함 탐색 범위",
+              "명시적으로 설계한 시나리오 중심",
+              "생성 분포에 따른 입력 조합 탐색"
+            ],
+            [
+              "실패 원인 분석 방식",
+              "고정 입력과 기대값의 차이 분석",
+              "실패 유지 조건에 따른 반례 축소"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용 및 검증 한계",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "직렬화·역직렬화의 왕복 속성과 상태 전이별 참조 모델 일치 여부를 지속적 통합 과정에서 검증하고 축소 반례를 회귀 테스트로 등록"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "유한 표본 탐색에 따른 전체 입력 공간의 정확성 보장 한계와 불완전한 속성 명세에 따른 결함 누락 위험을 고려한 예제 기반 테스트 병행"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "핵심 논점 · 생성기의 입력 다양성, 속성 명세의 판별력, 축소 반례의 재현성을 통한 결함 탐색 효과 향상"
+}
