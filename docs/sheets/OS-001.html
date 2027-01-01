@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>상호배제(Mutual Exclusion)와 뮤텍스/세마포어</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#2563EB,#14B8A6);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #0F172A; color: #FFFFFF; }
+  .b-cat { background: #EFF6FF; color: #2563EB; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #7C3AED; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2563EB;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #475569;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #2563EB;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #2563EB;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #2563EB; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2563EB;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #2563EB;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #2563EB;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">OS</span><span class="badge b-cat">OS · 운영체제</span></div><div class="badge-group"><span class="badge b-imp">중요도: 핵심</span><span class="badge b-diff">난이도: 상</span></div></div><h1 class="hero-title">상호배제(Mutual Exclusion)와 뮤텍스/세마포어</h1><div class="hero-eng">Mutual Exclusion, Mutex &amp; Semaphore</div><div class="hero-sub">임계구역 동시 접근 제어, SW·HW 상호배제 알고리즘, 동기화 원시연산 및 우선순위 역전 대응</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">개요 및 핵심 정의</h2><div class="tier-sub">임계구역 동시 접근 차단 원리와 동기화 설계 전제</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">다중 프로세스·스레드가 공유 자원의 임계구역에 동시 진입하는 경쟁 조건을 차단하고, 원자적 잠금·신호 원시연산을 통해 단일 실행 또는 허용 개수 내 접근만 허용하여 데이터 정합성과 실행 순서를 확보하는 OS 동기화 기법</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">선점형 스케줄링과 멀티코어 병렬 실행 환경에서 비원자적 Read-Modify-Write 연산으로 발생하는 갱신 손실 방지</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">경쟁 조건·데드락·기아 상태를 통제하고 임계구역 접근의 안전성·진행성·한정대기 특성을 동시에 확보</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>적용 전제 및 설계 목표</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">적용 전제</div><div class="col-text">프로세스 진행 속도와 CPU 개수에 대한 가정 배제, 임계구역 외 비임계구역 코드의 다른 프로세스 진행 방해 금지</div></div><div class="col-card col-b"><div class="col-label">설계 목표</div><div class="col-text">문맥 전환·캐시 바운싱 오버헤드 최소화, 잠금 보유 시간 단축 및 멀티코어 확장성과 예측 가능한 지연 시간 달성</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">개념도 및 핵심 기술요소</h2><div class="tier-sub">SW·HW 상호배제 메커니즘, 대기 전략 및 우선순위 역전 대응</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>상호배제와 뮤텍스·세마포어 동기화 흐름</div><div class="diag-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 246" style="display:block;width:100%;height:auto;font-family:'Noto Sans KR',sans-serif;"><defs><marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#2563EB"/></marker><marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#059669"/></marker><marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#7C3AED"/></marker><marker id="arr-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#64748B"/></marker></defs><rect x="12" y="10" width="956" height="226" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/><rect x="24.0" y="24.0" width="215.0" height="82.0" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/><path d="M 24.0 32.0 Q 24.0 24.0 32.0 24.0 L 231.0 24.0 Q 239.0 24.0 239.0 32.0 L 239.0 50.0 L 24.0 50.0 Z" fill="#475569"/><text x="131.5" y="41.5" text-anchor="middle" font-size="12.2" font-weight="700" fill="#FFFFFF">1. 비원자적 RMW</text><text x="131.5" y="82.5" text-anchor="middle" font-size="11.5" fill="#334155">선점·멀티코어 갱신 손실 위험</text><rect x="263.0" y="24.0" width="215.0" height="82.0" rx="8" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.5"/><path d="M 263.0 32.0 Q 263.0 24.0 271.0 24.0 L 470.0 24.0 Q 478.0 24.0 478.0 32.0 L 478.0 50.0 L 263.0 50.0 Z" fill="#7C3AED"/><text x="370.5" y="41.5" text-anchor="middle" font-size="12.2" font-weight="700" fill="#FFFFFF">2. 임계구역 3대 조건</text><text x="370.5" y="82.5" text-anchor="middle" font-size="11.5" fill="#334155">안전성·진행성·한정대기 확보</text><rect x="502.0" y="24.0" width="215.0" height="82.0" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/><path d="M 502.0 32.0 Q 502.0 24.0 510.0 24.0 L 709.0 24.0 Q 717.0 24.0 717.0 32.0 L 717.0 50.0 L 502.0 50.0 Z" fill="#475569"/><text x="609.5" y="41.5" text-anchor="middle" font-size="12.2" font-weight="700" fill="#FFFFFF">3. SW 상호배제</text><text x="609.5" y="82.5" text-anchor="middle" font-size="11.5" fill="#334155">Peterson·Bakery·메모리 배리어</text><rect x="741.0" y="24.0" width="215.0" height="82.0" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5"/><path d="M 741.0 32.0 Q 741.0 24.0 749.0 24.0 L 948.0 24.0 Q 956.0 24.0 956.0 32.0 L 956.0 50.0 L 741.0 50.0 Z" fill="#2563EB"/><text x="848.5" y="41.5" text-anchor="middle" font-size="12.2" font-weight="700" fill="#FFFFFF">4. HW 원자 명령어</text><text x="848.5" y="82.5" text-anchor="middle" font-size="11.5" fill="#334155">TAS·CAS·LL/SC 불가분 실행</text><rect x="741.0" y="138.0" width="215.0" height="82.0" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5"/><path d="M 741.0 146.0 Q 741.0 138.0 749.0 138.0 L 948.0 138.0 Q 956.0 138.0 956.0 146.0 L 956.0 164.0 L 741.0 164.0 Z" fill="#2563EB"/><text x="848.5" y="155.5" text-anchor="middle" font-size="12.2" font-weight="700" fill="#FFFFFF">5. 뮤텍스·스핀락</text><text x="848.5" y="196.5" text-anchor="middle" font-size="11.5" fill="#334155">단일 소유권·임계길이 기반 선택</text><rect x="502.0" y="138.0" width="215.0" height="82.0" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5"/><path d="M 502.0 146.0 Q 502.0 138.0 510.0 138.0 L 709.0 138.0 Q 717.0 138.0 717.0 146.0 L 717.0 164.0 L 502.0 164.0 Z" fill="#2563EB"/><text x="609.5" y="155.5" text-anchor="middle" font-size="12.2" font-weight="700" fill="#FFFFFF">6. 세마포어 P/V</text><text x="609.5" y="196.5" text-anchor="middle" font-size="11.5" fill="#334155">무소유권·카운터 N개 접근 제어</text><rect x="263.0" y="138.0" width="215.0" height="82.0" rx="8" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.5"/><path d="M 263.0 146.0 Q 263.0 138.0 271.0 138.0 L 470.0 138.0 Q 478.0 138.0 478.0 146.0 L 478.0 164.0 L 263.0 164.0 Z" fill="#7C3AED"/><text x="370.5" y="155.5" text-anchor="middle" font-size="12.2" font-weight="700" fill="#FFFFFF">7. 우선순위 역전 대응</text><text x="370.5" y="196.5" text-anchor="middle" font-size="11.5" fill="#334155">PI 상속·PCP 상한 프로토콜</text><rect x="24.0" y="138.0" width="215.0" height="82.0" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5"/><path d="M 24.0 146.0 Q 24.0 138.0 32.0 138.0 L 231.0 138.0 Q 239.0 138.0 239.0 146.0 L 239.0 164.0 L 24.0 164.0 Z" fill="#059669"/><text x="131.5" y="155.5" text-anchor="middle" font-size="12.2" font-weight="700" fill="#FFFFFF">8. 정적·동적 검증</text><text x="131.5" y="196.5" text-anchor="middle" font-size="11.5" fill="#334155">lockdep·TSan·경합률 계측</text><line x1="241.0" y1="65.0" x2="260.0" y2="65.0" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/><line x1="480.0" y1="65.0" x2="499.0" y2="65.0" stroke="#7C3AED" stroke-width="2" marker-end="url(#arr-purple)"/><line x1="719.0" y1="65.0" x2="738.0" y2="65.0" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/><line x1="848.5" y1="108.0" x2="848.5" y2="135.0" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/><line x1="739.0" y1="179.0" x2="720.0" y2="179.0" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/><line x1="500.0" y1="179.0" x2="481.0" y2="179.0" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/><line x1="261.0" y1="179.0" x2="242.0" y2="179.0" stroke="#7C3AED" stroke-width="2" marker-end="url(#arr-purple)"/></svg><div class="diag-panel-note">중첩 락 획득 순서 불일치 교착 위험 및 Spinlock 보유 중 슬립 호출 금지 원칙 준수</div></div><div class="diag-footnote">임계구역 보유 시간이 문맥 전환 비용 2배 미만이면 Spinlock, 초과·단일 코어면 Blocking 적용</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>4대 핵심 기술요소</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">SW 상호배제 알고리즘</span></div><div class="grid-item-body">Dekker·Peterson(2개)과 Bakery(N개·티켓 사전식 비교)로 턴·플래그 기반 진입 통제, 현대 CPU 명령어 재배열로 메모리 배리어 미적용 시 정합성 깨짐 위험</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">HW 원자적 명령어</span></div><div class="grid-item-body">TAS·CAS·LL/SC 원자 명령어로 Read-Modify-Write 불가분 실행, 락 프리 동기화 기반 제공하나 고경합 시 캐시 일관성 트래픽 급증</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">뮤텍스·세마포어</span></div><div class="grid-item-body">뮤텍스는 단일 소유권 기반 잠금·해제 수행, 세마포어는 카운터 기반 P(wait)/V(signal) 연산으로 다중 자원 접근 개수 제어하며 소유권 부재로 잘못된 해제 위험 존재</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">우선순위 역전 대응</span></div><div class="grid-item-body">고우선순위 태스크 대기 중 저우선순위 점유자가 중간 태스크에 밀리는 역전 현상을 PI(우선순위 상속)·PCP(우선순위 상한) 프로토콜로 차단하되 상한 관리 및 체인 상속 오버헤드 수반</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계·운영 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">대기 전략 선택 기준</div><div class="col-text">임계구역 유지 시간이 문맥 전환 비용 2배 미만이면 Spinlock, 초과하거나 단일 코어 환경이면 Blocking 선택</div></div><div class="col-card col-b"><div class="col-label">검증 지표·운영 위험</div><div class="col-text">락 경합률·평균 대기 시간·우선순위 역전 빈도 계측, 장시간 락 보유로 인한 꼬리 지연 급증 및 기아 상태 모니터링</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">실전 암기 두음·비교·실무 적용</h2><div class="tier-sub">상호배제 4대 조건 암기, 동기화 기법 비교 및 운영 리스크 통제</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">상 · 진 · 한 · 가</div><div class="mem-note">상(상호배제: 동시 진입 차단), 진(진행: 외부 프로세스의 진입 방해 금지), 한(한정대기: 진입 허용 횟수 상한 보장), 가(가정 배제: 실행 속도·CPU 수 무관 성립)</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>동기화 기법·대기 전략 핵심 비교</div><table class="cmp-table"><thead><tr><th>구분</th><th>뮤텍스 (Mutex)</th><th>세마포어 (Semaphore)</th><th>스핀락 (Spinlock)</th></tr></thead><tbody><tr class=""><td class="col-key">소유권 및 허용 수</td><td class="">단일 스레드 소유권·동시 진입 1개 제한</td><td class="">소유권 부재·카운터 N개 동시 접근 제어</td><td class="">소유권 전제·임계구역 1개 코어 점유</td></tr><tr class="striped"><td class="col-key">대기 및 스케줄링</td><td class="">Sleep 큐 대기·블로킹 후 문맥 전환</td><td class="">카운터 음수 시 큐 대기·V연산 시 기상</td><td class="">Busy Waiting 루프·CPU 코어 계속 점유</td></tr><tr class=""><td class="col-key">적합 임계구역 길이</td><td class="">파일 I/O·장시간 자원 점유 구간 적용</td><td class="">커넥션 풀·생산자-소비자 동기화 적용</td><td class="">커널 인터럽트·나노~마이크로초 단기 락</td></tr><tr class="striped"><td class="col-key">주요 위험 요소</td><td class="">우선순위 역전·잘못된 재귀 락 교착 위험</td><td class="">신호 누락·타 스레드 임의 해제 오류 위험</td><td class="">장시간 경합 시 CPU 낭비·캐시 바운싱</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>실무 적용·검증 및 운영 리스크</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">POSIX pthread_mutexattr_setprotocol로 PI/PCP 적용, Linux lockdep·TSan으로 락 순서 역전·데이터 레이스 정적·동적 검증</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">중첩 락 획득 순서 불일치로 인한 교착 상태, Spinlock 보유 중 슬립 호출 시 커널 패닉, 과도한 전역 락으로 인한 병목 현상</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>OS · 운영체제 | 핵심 · 난이도 상 | 상호배제 · 뮤텍스 · 세마포어</span><span class="footer-right">TECH NOTE 001</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>

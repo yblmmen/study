@@ -1,0 +1,353 @@
+{
+  "schema_version": "4.2",
+  "topic": "상호배제(Mutual Exclusion)와 뮤텍스/세마포어",
+  "domain_code": "OS",
+  "domain_name": "운영체제",
+  "category": "OS · 운영체제",
+  "english_title": "Mutual Exclusion, Mutex & Semaphore",
+  "subtitle": "임계구역 동시 접근 제어, SW·HW 상호배제 알고리즘, 동기화 원시연산 및 우선순위 역전 대응",
+  "importance": "핵심",
+  "difficulty": "상",
+  "note_id": "001",
+  "sections": [
+    {
+      "title": "개요 및 핵심 정의",
+      "subtitle": "임계구역 동시 접근 차단 원리와 동기화 설계 전제",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "다중 프로세스·스레드가 공유 자원의 임계구역에 동시 진입하는 경쟁 조건을 차단하고, 원자적 잠금·신호 원시연산을 통해 단일 실행 또는 허용 개수 내 접근만 허용하여 데이터 정합성과 실행 순서를 확보하는 OS 동기화 기법",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "선점형 스케줄링과 멀티코어 병렬 실행 환경에서 비원자적 Read-Modify-Write 연산으로 발생하는 갱신 손실 방지"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "경쟁 조건·데드락·기아 상태를 통제하고 임계구역 접근의 안전성·진행성·한정대기 특성을 동시에 확보"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "적용 전제 및 설계 목표",
+          "items": [
+            {
+              "label": "적용 전제",
+              "text": "프로세스 진행 속도와 CPU 개수에 대한 가정 배제, 임계구역 외 비임계구역 코드의 다른 프로세스 진행 방해 금지"
+            },
+            {
+              "label": "설계 목표",
+              "text": "문맥 전환·캐시 바운싱 오버헤드 최소화, 잠금 보유 시간 단축 및 멀티코어 확장성과 예측 가능한 지연 시간 달성"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "개념도 및 핵심 기술요소",
+      "subtitle": "SW·HW 상호배제 메커니즘, 대기 전략 및 우선순위 역전 대응",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "상호배제와 뮤텍스·세마포어 동기화 흐름",
+          "arrangement": "column",
+          "panels": [
+            {
+              "title": "상호배제 원시 연산·동기화·역전 대응 단계",
+              "kind": "flow",
+              "diagram_type": "semantic_stageboard",
+              "nodes": [
+                {
+                  "id": "n1",
+                  "title": "비원자적 RMW",
+                  "detail": "선점·멀티코어 갱신 손실 위험",
+                  "shape": "ellipse",
+                  "tone": "gray",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "원인·조건"
+                },
+                {
+                  "id": "n2",
+                  "title": "임계구역 3대 조건",
+                  "detail": "안전성·진행성·한정대기 확보",
+                  "shape": "diamond",
+                  "tone": "purple",
+                  "tier": 0,
+                  "lane": 1,
+                  "group": "원인·조건"
+                },
+                {
+                  "id": "n3",
+                  "title": "SW 상호배제",
+                  "detail": "Peterson·Bakery·메모리 배리어",
+                  "shape": "box",
+                  "tone": "gray",
+                  "tier": 1,
+                  "lane": 0,
+                  "group": "원시 기반"
+                },
+                {
+                  "id": "n4",
+                  "title": "HW 원자 명령어",
+                  "detail": "TAS·CAS·LL/SC 불가분 실행",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 1,
+                  "lane": 1,
+                  "group": "원시 기반"
+                },
+                {
+                  "id": "n5",
+                  "title": "뮤텍스·스핀락",
+                  "detail": "단일 소유권·임계길이 기반 선택",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 2,
+                  "lane": 0,
+                  "group": "동기화 기법"
+                },
+                {
+                  "id": "n6",
+                  "title": "세마포어 P/V",
+                  "detail": "무소유권·카운터 N개 접근 제어",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 2,
+                  "lane": 1,
+                  "group": "동기화 기법"
+                },
+                {
+                  "id": "n7",
+                  "title": "우선순위 역전 대응",
+                  "detail": "PI 상속·PCP 상한 프로토콜",
+                  "shape": "box",
+                  "tone": "purple",
+                  "tier": 3,
+                  "lane": 0,
+                  "group": "안정화·검증"
+                },
+                {
+                  "id": "n8",
+                  "title": "정적·동적 검증",
+                  "detail": "lockdep·TSan·경합률 계측",
+                  "shape": "box",
+                  "tone": "teal",
+                  "tier": 3,
+                  "lane": 1,
+                  "group": "안정화·검증"
+                }
+              ],
+              "edges": [
+                {
+                  "from_id": "n1",
+                  "to_id": "n2",
+                  "label": "통제 목표",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "n2",
+                  "to_id": "n3",
+                  "label": "SW 구현",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "gray",
+                  "role": "support_flow"
+                },
+                {
+                  "from_id": "n2",
+                  "to_id": "n4",
+                  "label": "HW 구현",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "n4",
+                  "to_id": "n5",
+                  "label": "잠금 구성",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "n4",
+                  "to_id": "n6",
+                  "label": "카운터 제어",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "n5",
+                  "to_id": "n7",
+                  "label": "역전 차단",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "condition_branch"
+                },
+                {
+                  "from_id": "n6",
+                  "to_id": "n8",
+                  "label": "오류 검증",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "teal",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "n7",
+                  "to_id": "n8",
+                  "label": "지연 계측",
+                  "arrow": "end",
+                  "style": "dashed",
+                  "tone": "teal",
+                  "role": "feedback"
+                }
+              ],
+              "note": "중첩 락 획득 순서 불일치 교착 위험 및 Spinlock 보유 중 슬립 호출 금지 원칙 준수",
+              "visual_data": {
+                "equation": "T_hold < 2 × T_ctx ⇒ Spinlock",
+                "equation_caption": "문맥 전환 비용 2배 기준 대기 전략 선택",
+                "input_tokens": [
+                  "공유자원",
+                  "RMW 경쟁",
+                  "선점 실행"
+                ],
+                "metrics": [],
+                "output_tokens": [
+                  "단일 진입",
+                  "N개 제어",
+                  "정합성 확보"
+                ]
+              }
+            }
+          ],
+          "footnote": "임계구역 보유 시간이 문맥 전환 비용 2배 미만이면 Spinlock, 초과·단일 코어면 Blocking 적용"
+        },
+        {
+          "type": "lines",
+          "title": "4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "SW 상호배제 알고리즘",
+              "text": "Dekker·Peterson(2개)과 Bakery(N개·티켓 사전식 비교)로 턴·플래그 기반 진입 통제, 현대 CPU 명령어 재배열로 메모리 배리어 미적용 시 정합성 깨짐 위험"
+            },
+            {
+              "label": "HW 원자적 명령어",
+              "text": "TAS·CAS·LL/SC 원자 명령어로 Read-Modify-Write 불가분 실행, 락 프리 동기화 기반 제공하나 고경합 시 캐시 일관성 트래픽 급증"
+            },
+            {
+              "label": "뮤텍스·세마포어",
+              "text": "뮤텍스는 단일 소유권 기반 잠금·해제 수행, 세마포어는 카운터 기반 P(wait)/V(signal) 연산으로 다중 자원 접근 개수 제어하며 소유권 부재로 잘못된 해제 위험 존재"
+            },
+            {
+              "label": "우선순위 역전 대응",
+              "text": "고우선순위 태스크 대기 중 저우선순위 점유자가 중간 태스크에 밀리는 역전 현상을 PI(우선순위 상속)·PCP(우선순위 상한) 프로토콜로 차단하되 상한 관리 및 체인 상속 오버헤드 수반"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "대기 전략 선택 기준",
+              "text": "임계구역 유지 시간이 문맥 전환 비용 2배 미만이면 Spinlock, 초과하거나 단일 코어 환경이면 Blocking 선택"
+            },
+            {
+              "label": "검증 지표·운영 위험",
+              "text": "락 경합률·평균 대기 시간·우선순위 역전 빈도 계측, 장시간 락 보유로 인한 꼬리 지연 급증 및 기아 상태 모니터링"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "실전 암기 두음·비교·실무 적용",
+      "subtitle": "상호배제 4대 조건 암기, 동기화 기법 비교 및 운영 리스크 통제",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "상 · 진 · 한 · 가",
+          "note": "상(상호배제: 동시 진입 차단), 진(진행: 외부 프로세스의 진입 방해 금지), 한(한정대기: 진입 허용 횟수 상한 보장), 가(가정 배제: 실행 속도·CPU 수 무관 성립)",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "동기화 기법·대기 전략 핵심 비교",
+          "columns": [
+            {
+              "title": "구분",
+              "weight": 0.9
+            },
+            {
+              "title": "뮤텍스 (Mutex)",
+              "weight": 1.2
+            },
+            {
+              "title": "세마포어 (Semaphore)",
+              "weight": 1.2
+            },
+            {
+              "title": "스핀락 (Spinlock)",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "소유권 및 허용 수",
+              "단일 스레드 소유권·동시 진입 1개 제한",
+              "소유권 부재·카운터 N개 동시 접근 제어",
+              "소유권 전제·임계구역 1개 코어 점유"
+            ],
+            [
+              "대기 및 스케줄링",
+              "Sleep 큐 대기·블로킹 후 문맥 전환",
+              "카운터 음수 시 큐 대기·V연산 시 기상",
+              "Busy Waiting 루프·CPU 코어 계속 점유"
+            ],
+            [
+              "적합 임계구역 길이",
+              "파일 I/O·장시간 자원 점유 구간 적용",
+              "커넥션 풀·생산자-소비자 동기화 적용",
+              "커널 인터럽트·나노~마이크로초 단기 락"
+            ],
+            [
+              "주요 위험 요소",
+              "우선순위 역전·잘못된 재귀 락 교착 위험",
+              "신호 누락·타 스레드 임의 해제 오류 위험",
+              "장시간 경합 시 CPU 낭비·캐시 바운싱"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용·검증 및 운영 리스크",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "POSIX pthread_mutexattr_setprotocol로 PI/PCP 적용, Linux lockdep·TSan으로 락 순서 역전·데이터 레이스 정적·동적 검증"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "중첩 락 획득 순서 불일치로 인한 교착 상태, Spinlock 보유 중 슬립 호출 시 커널 패닉, 과도한 전역 락으로 인한 병목 현상"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "OS · 운영체제 | 핵심 · 난이도 상 | 상호배제 · 뮤텍스 · 세마포어"
+}
