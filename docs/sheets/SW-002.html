@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta name="studycard-build" content="sc6-SW-002-m0dqap-9196"><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>마이크로서비스 아키텍처(MSA)와 Saga 패턴</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #0F172A;
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#4F46E5,#4338CA);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #4F46E5; color: #FFFFFF; }
+  .b-cat { background: rgba(255,255,255,0.12); color: #E2E8F0; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #7C3AED; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #38BDF8;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #CBD5E1;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #4F46E5;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #4F46E5;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #4F46E5; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4F46E5;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #4F46E5;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #4F46E5;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">SW</span><span class="badge b-cat">SW · 소프트웨어공학</span></div><div class="badge-group"><span class="badge b-imp">중요도: 핵심</span><span class="badge b-diff">난이도: 상</span></div></div><h1 class="hero-title">마이크로서비스 아키텍처(MSA)와 Saga 패턴</h1><div class="hero-eng">Microservices Architecture and Saga Pattern</div><div class="hero-sub">마이크로서비스 아키텍처와 Saga 패턴</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">I. 개요 및 핵심 정의</h2><div class="tier-sub">서비스 자율성과 분산 데이터 일관성의 조화</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">독립적인 데이터 저장소를 소유하는 마이크로서비스 환경에서 분산 업무를 로컬 트랜잭션의 연쇄로 구성하고 실패 시 보상 트랜잭션을 실행하여 최종적 일관성을 확보하는 설계 패턴</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">서비스별 데이터베이스 분리에 따른 단일 ACID 트랜잭션 적용 제약과 분산 잠금 비용 증가</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">전역 트랜잭션 조정에 따른 서비스 간 결합도 완화와 부분 장애 발생 시 업무 일관성 회복</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>적용 전제 및 설계 목표</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">적용 전제</div><div class="col-text">업무 단계별 독립 커밋과 의미적 취소가 가능한 도메인 모델 및 중간 상태의 일시적 불일치 허용</div></div><div class="col-card col-b"><div class="col-label">설계 목표</div><div class="col-text">서비스 독립 배포와 장애 격리 유지 및 업무 완료 지연시간과 미완료 트랜잭션의 체류시간 관리</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">II. 개념도 및 핵심 기술요소</h2><div class="tier-sub">분산 업무의 진행 제어와 실패 복구 메커니즘</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>마이크로서비스 아키텍처와 Saga 패턴</div><div class="diag-canvas"><svg viewBox="0 0 980 265" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#2563EB"/></marker><marker id="arrow-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#0D9488"/></marker><marker id="arrow-purple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#7C3AED"/></marker></defs><rect x="1" y="1" width="978" height="263" rx="13" fill="#F8FAFC" stroke="#CBD5E1"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle"><g fill="#FFFFFF" stroke="#E2E8F0"><rect x="16" y="13" width="207" height="197" rx="9"/><rect x="263" y="13" width="207" height="197" rx="9"/><rect x="510" y="13" width="207" height="197" rx="9"/><rect x="757" y="13" width="207" height="197" rx="9"/></g><g fill="#EFF6FF"><path d="M25 13H214Q223 13 223 22V43H16V22Q16 13 25 13Z"/><path d="M272 13H461Q470 13 470 22V43H263V22Q263 13 272 13Z"/></g><path d="M519 13H708Q717 13 717 22V43H510V22Q510 13 519 13Z" fill="#F5F3FF"/><path d="M766 13H955Q964 13 964 22V43H757V22Q757 13 766 13Z" fill="#ECFDF5"/><g font-size="13" font-weight="700"><text x="119.5" y="33" fill="#2563EB">주문 서비스</text><text x="366.5" y="33" fill="#2563EB">재고 서비스</text><text x="613.5" y="33" fill="#7C3AED">결제 서비스</text><text x="860.5" y="33" fill="#0D9488">주문 서비스</text></g><g fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"><rect x="34" y="62" width="171" height="57" rx="10"/><rect x="281" y="62" width="171" height="57" rx="10"/></g><path d="M613.5 49L706 90.5L613.5 132L521 90.5Z" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5"/><ellipse cx="860.5" cy="90.5" rx="86" ry="32" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/><g font-size="14" font-weight="700" fill="#0F172A"><text x="119.5" y="85">주문 생성</text><text x="366.5" y="85">재고 예약</text><text x="613.5" y="87" fill="#7C3AED">결제 승인 여부</text><text x="860.5" y="85" fill="#0D9488">주문 확정</text></g><g font-size="11.5" fill="#475569"><text x="119.5" y="104">주문 DB 독립 커밋</text><text x="366.5" y="104">재고 DB 독립 커밋</text><text x="613.5" y="103">결제 처리 결과 판단</text><text x="860.5" y="104">정상 처리 완료</text></g><g fill="none" stroke-width="2"><path d="M205 90.5H278" stroke="#2563EB" marker-end="url(#arrow-blue)"/><path d="M452 90.5H518" stroke="#2563EB" marker-end="url(#arrow-blue)"/><path d="M706 90.5H771" stroke="#0D9488" marker-end="url(#arrow-teal)"/></g><g font-size="12" font-weight="700" fill="#2563EB"><text x="242" y="81">예약</text><text x="486" y="81">결제</text><text x="739" y="81" fill="#0D9488">승인</text></g><g fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.3"><rect x="34" y="149" width="171" height="49" rx="10"/><rect x="281" y="149" width="171" height="49" rx="10"/></g><g font-size="14" font-weight="700" fill="#7C3AED"><text x="119.5" y="169">주문 취소</text><text x="366.5" y="169">재고 예약 해제</text></g><g font-size="11.5" fill="#475569"><text x="119.5" y="186">주문 상태 변경</text><text x="366.5" y="186">예약 수량 복원</text></g><g fill="none" stroke="#7C3AED" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrow-purple)"><path d="M613.5 132V173.5H455"/><path d="M281 173.5H208"/></g><g font-size="12" font-weight="700"><text x="532" y="164" fill="#DC2626">거절</text><text x="243" y="164" fill="#7C3AED">보상</text></g><rect x="775" y="147" width="171" height="48" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/><path d="M790 161H817" stroke="#2563EB" stroke-width="2"/><path d="M790 181H817" stroke="#7C3AED" stroke-width="2" stroke-dasharray="5 3"/><g font-size="11.5" fill="#475569" text-anchor="start"><text x="827" y="165">정상 진행 흐름</text><text x="827" y="185">역순 보상 흐름</text></g><rect x="16" y="220" width="948" height="33" rx="8" fill="#EFF6FF" stroke="#93C5FD"/><g font-size="12" font-weight="700"><text x="174" y="241" fill="#2563EB">아웃박스 · 업무와 이벤트의 동시 저장</text><text x="490" y="241" fill="#7C3AED">멱등성 · 중복 메시지 반영 방지</text><text x="806" y="241" fill="#0D9488">최종적 일관성 · 업무 상태 회복</text></g><path d="M332 228V245M648 228V245" stroke="#CBD5E1"/></g></svg></div><div class="diag-footnote">Saga의 핵심은 서비스별 독립 커밋과 신규 로컬 트랜잭션을 통한 역순 보상 및 최종적 일관성 확보</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>Saga의 4대 핵심 기술요소</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">코레오그래피</span></div><div class="grid-item-body">각 서비스가 선행 서비스의 도메인 이벤트를 구독하여 로컬 트랜잭션 실행 후 후속 이벤트를 발행하는 분산 조정 방식으로 참여자 증가 시 순환 의존과 흐름 추적 부담 증가</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">오케스트레이션</span></div><div class="grid-item-body">중앙 조정자가 Saga 상태를 저장하고 참여 서비스에 명령을 전송하여 응답별로 후속 실행과 보상을 결정하는 방식으로 조정자 장애에 대비한 상태 복구 설계 필요</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">보상 트랜잭션</span></div><div class="grid-item-body">업무 실패 시 이미 커밋한 단계의 효과를 새로운 로컬 트랜잭션으로 상쇄하며 의존 관계의 역순으로 보상 실행 및 비가역 작업에 대한 별도 복구 정책 적용</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">멱등성</span></div><div class="grid-item-body">메시지 식별자와 처리 이력을 업무 변경과 동일한 로컬 트랜잭션에 기록하여 중복 전달에 따른 이중 반영 방지 및 이력 보존기간 만료 후 재전달 위험 관리</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계·운영 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">트랜잭셔널 아웃박스</div><div class="col-text">업무 데이터와 발행 이벤트의 동일 트랜잭션 저장 후 별도 릴레이를 통한 발행 및 중복 전달 대비</div></div><div class="col-card col-b"><div class="col-label">격리성 보완</div><div class="col-text">중간 상태 노출에 따른 동시 갱신 충돌 방지를 위해 의미적 잠금과 버전 기반 낙관적 동시성 제어 적용</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">III. 실전 암기 및 실무 적용</h2><div class="tier-sub">조정 방식 선택 기준과 장애 복구 검증</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">코 · 오 · 보 · 멱</div><div class="mem-note">코레오그래피의 이벤트 기반 분산 조정 · 오케스트레이션의 명령 기반 중앙 조정 · 보상 트랜잭션의 업무 효과 상쇄 · 멱등성의 중복 반영 방지</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>코레오그래피와 오케스트레이션 비교</div><table class="cmp-table"><thead><tr><th>비교 기준</th><th>코레오그래피</th><th>오케스트레이션</th></tr></thead><tbody><tr class=""><td class="col-key">업무 흐름 제어 주체</td><td class="">참여 서비스별 이벤트 처리 로직</td><td class="">중앙 조정자의 상태 전이 로직</td></tr><tr class="striped"><td class="col-key">서비스 간 통신 방식</td><td class="">도메인 이벤트 발행·구독</td><td class="">실행 명령 전송과 결과 응답</td></tr><tr class=""><td class="col-key">실패 감지와 보상 제어</td><td class="">실패 이벤트 구독에 따른 개별 보상</td><td class="">조정자의 실행 이력 기반 보상 명령</td></tr><tr class="striped"><td class="col-key">업무 복잡도별 적용</td><td class="">참여자와 분기가 적은 단순 업무</td><td class="">조건 분기와 복구 절차가 복잡한 업무</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>실무 적용 및 운영 검증</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">주문 생성 → 재고 예약 → 결제 승인 과정에서 결제 거절 시 재고 예약 해제 → 주문 취소 순서의 보상 실행과 중복 메시지 주입을 통한 멱등성 검증</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">결제 응답 시간 초과 시 승인 결과 조회 후 보상 여부 결정 및 반복 보상 실패 건의 재시도 횟수 제한과 수동 복구 대상 분리</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>핵심 논점 · 로컬 트랜잭션의 원자성 → Saga의 최종적 일관성 → 아웃박스와 멱등성을 통한 메시지 처리 신뢰성 확보</span><span class="footer-right">TECH NOTE 014</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>
