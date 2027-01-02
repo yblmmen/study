@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta name="studycard-build" content="sc6-AI-002-sn0ss2-8656"><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>머신러닝 최적화 알고리즘(SGD, Momentum, Adam)</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#7C3AED,#14B8A6);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #0F172A; color: #FFFFFF; }
+  .b-cat { background: #EFF6FF; color: #7C3AED; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #7C3AED; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #7C3AED;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #475569;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #7C3AED;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #7C3AED;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #7C3AED; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #7C3AED;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #7C3AED;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #7C3AED;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">AI</span><span class="badge b-cat">AI · 인공지능</span></div><div class="badge-group"><span class="badge b-imp">중요도: 핵심</span><span class="badge b-diff">난이도: 상</span></div></div><h1 class="hero-title">머신러닝 최적화 알고리즘(SGD, Momentum, Adam)</h1><div class="hero-eng">Machine Learning Optimization</div><div class="hero-sub">머신러닝 최적화 알고리즘(SGD, Momentum, Adam)</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">I. 머신러닝 최적화 알고리즘 개요</h2><div class="tier-sub">손실함수 최소화를 위한 반복적 파라미터 갱신</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">머신러닝 모델의 손실함수에 대한 기울기를 계산하고 학습률과 과거 기울기 통계량을 선택적으로 활용하여 모델 파라미터를 반복적으로 갱신하는 수치 최적화 기법</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">고차원·비선형 손실함수의 해석적 최적해 산출 곤란과 대규모 학습 데이터의 연산 비용 증가</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">기울기 진동과 불균일한 갱신 폭 완화를 통한 학습 안정성 향상 및 목표 손실 도달 비용 절감</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>최적화 설계의 기본 전제</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">기울기 산출 단위</div><div class="col-text">전체 표본의 Batch, 일부 표본의 Mini-batch, 단일 표본의 SGD 구분 및 추정 분산 고려</div></div><div class="col-card col-b"><div class="col-label">성능 평가 기준</div><div class="col-text">목표 손실 도달 시간, 검증 데이터 성능, 반복당 연산량 및 추가 상태 저장 메모리의 종합 평가</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">II. 최적화 원리 및 핵심 기술요소</h2><div class="tier-sub">기울기 추정·관성 누적·적응형 학습률의 결합</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>머신러닝 최적화 알고리즘 비교</div><div class="diag-canvas"><svg viewBox="0 0 980 265" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="978" height="263" rx="14" fill="#F8FAFC" stroke="#CBD5E1"/><g font-family="'Noto Sans KR', sans-serif"><rect x="15" y="12" width="950" height="34" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/><text x="32" y="34" font-family="'Noto Sans KR', sans-serif" font-size="14" font-weight="700" fill="#0F172A">공통 파라미터 갱신식</text><text x="490" y="34" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="15" font-weight="700" fill="#0F172A">θₜ = θₜ₋₁ − ηdₜ</text><text x="947" y="34" text-anchor="end" font-family="'Noto Sans KR', sans-serif" font-size="12" fill="#475569">η 학습률 · dₜ 갱신 방향</text><rect x="15" y="56" width="308" height="196" rx="11" fill="#FFFFFF" stroke="#93C5FD"/><rect x="336" y="56" width="308" height="196" rx="11" fill="#FFFFFF" stroke="#6EE7B7"/><rect x="657" y="56" width="308" height="196" rx="11" fill="#FFFFFF" stroke="#C4B5FD"/><path d="M26 56H312Q323 56 323 67V92H15V67Q15 56 26 56Z" fill="#EFF6FF"/><path d="M347 56H633Q644 56 644 67V92H336V67Q336 56 347 56Z" fill="#ECFDF5"/><path d="M668 56H954Q965 56 965 67V92H657V67Q657 56 668 56Z" fill="#F5F3FF"/><g font-size="15" font-weight="700" text-anchor="middle"><text x="169" y="79" font-family="'Noto Sans KR', sans-serif" fill="#2563EB">SGD · 확률적 기울기</text><text x="490" y="79" font-family="'Noto Sans KR', sans-serif" fill="#0D9488">Momentum · 관성 누적</text><text x="811" y="79" font-family="'Noto Sans KR', sans-serif" fill="#7C3AED">Adam · 적응형 학습률</text></g><g text-anchor="middle" font-size="13" fill="#0F172A"><text x="169" y="112" font-family="'Noto Sans KR', sans-serif">현재 표본의 추정 기울기 활용</text><text x="490" y="112" font-family="'Noto Sans KR', sans-serif">과거 기울기의 가중 누적</text><text x="811" y="112" font-family="'Noto Sans KR', sans-serif">편향 보정된 1·2차 모멘트 결합</text></g><rect x="29" y="122" width="280" height="56" rx="7" fill="#EFF6FF"/><rect x="350" y="122" width="280" height="56" rx="7" fill="#ECFDF5"/><rect x="671" y="122" width="280" height="56" rx="7" fill="#F5F3FF"/><g text-anchor="middle" font-size="13" font-weight="600"><text x="169" y="143" font-family="'Noto Sans KR', sans-serif" fill="#2563EB">dₜ = gₜ</text><text x="169" y="165" font-family="'Noto Sans KR', sans-serif" fill="#0F172A">θₜ = θₜ₋₁ − ηgₜ</text><text x="490" y="143" font-family="'Noto Sans KR', sans-serif" fill="#0D9488">dₜ = vₜ = βvₜ₋₁ + gₜ</text><text x="490" y="165" font-family="'Noto Sans KR', sans-serif" fill="#0F172A">θₜ = θₜ₋₁ − ηvₜ</text><text x="811" y="143" font-family="'Noto Sans KR', sans-serif" fill="#7C3AED">dₜ = m̂ₜ / (√v̂ₜ + ε)</text><text x="811" y="165" font-family="'Noto Sans KR', sans-serif" fill="#0F172A">θₜ = θₜ₋₁ − ηm̂ₜ / (√v̂ₜ + ε)</text></g><g font-size="12" fill="#475569"><text x="31" y="198" font-family="'Noto Sans KR', sans-serif">공통 학습률 적용</text><text x="352" y="198" font-family="'Noto Sans KR', sans-serif">일관된 방향의 이동 가속</text><text x="673" y="198" font-family="'Noto Sans KR', sans-serif">좌표별 갱신 폭 조절</text></g><g font-size="11" font-weight="700" text-anchor="middle"><rect x="219" y="183" width="90" height="21" rx="10" fill="#EFF6FF"/><text x="264" y="198" font-family="'Noto Sans KR', sans-serif" fill="#2563EB">추가 상태 0개</text><rect x="540" y="183" width="90" height="21" rx="10" fill="#ECFDF5"/><text x="585" y="198" font-family="'Noto Sans KR', sans-serif" fill="#0D9488">추가 상태 1개</text><rect x="861" y="183" width="90" height="21" rx="10" fill="#F5F3FF"/><text x="906" y="198" font-family="'Noto Sans KR', sans-serif" fill="#7C3AED">추가 상태 2개</text></g><path d="M29 213H309M350 213H630M671 213H951" stroke="#E2E8F0"/><g fill="#D97706"><circle cx="37" cy="232" r="3"/><circle cx="358" cy="232" r="3"/><circle cx="679" cy="232" r="3"/></g><g font-size="12" fill="#475569"><text x="47" y="236" font-family="'Noto Sans KR', sans-serif">기울기 잡음에 따른 진동 가능성</text><text x="368" y="236" font-family="'Noto Sans KR', sans-serif">과도한 관성에 따른 최적점 초과 위험</text><text x="689" y="236" font-family="'Noto Sans KR', sans-serif">모멘트 저장 비용과 초기 학습률 민감성</text></g></g></svg></div><div class="diag-footnote">η는 학습률, gₜ는 추정 기울기, β는 관성 계수, m̂ₜ·v̂ₜ는 편향 보정된 1차·비중심 2차 모멘트, ε는 수치 안정화 상수</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>4대 핵심 최적화 기술요소</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">SGD</span></div><div class="grid-item-body">무작위 표본에서 추정한 기울기 gₜ를 이용한 θₜ＝θₜ₋₁−ηgₜ 갱신으로 반복당 연산량 절감 및 최적점 부근의 확률적 진동 발생 가능성</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">Momentum</span></div><div class="grid-item-body">과거 갱신 방향을 vₜ＝βvₜ₋₁＋gₜ로 누적하고 θₜ＝θₜ₋₁−ηvₜ로 갱신하여 일관된 방향의 이동 가속 및 과도한 관성에 따른 최적점 초과 위험</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">AdaGrad·RMSProp</span></div><div class="grid-item-body">AdaGrad의 좌표별 제곱 기울기 누적에 따른 유효 학습률 감소와 장기 학습 정체를 RMSProp의 제곱 기울기 지수이동평균으로 완화</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">Adam</span></div><div class="grid-item-body">기울기의 1차 모멘트 mₜ와 비중심 2차 모멘트 vₜ의 지수이동평균을 편향 보정한 후 ηm̂ₜ/(√v̂ₜ＋ε)만큼 차감하는 방식으로 좌표별 갱신 폭 조절 및 추가 메모리 소요</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계·운영 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">학습률 스케줄링</div><div class="col-text">초기 Warm-up으로 급격한 갱신을 억제하고 단계적 감쇠 또는 코사인 감쇠로 후기 진동 완화</div></div><div class="col-card col-b"><div class="col-label">수렴 안정성 검증</div><div class="col-text">학습·검증 손실 추이와 기울기 노름, 파라미터 대비 갱신량 비율을 활용한 발산·정체 탐지</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">III. 암기 두음 및 실무 적용</h2><div class="tier-sub">최적화 알고리즘별 상태 관리와 적용 특성 비교</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">에 · 모 · 아 · 램 · 애</div><div class="mem-note">에(SGD)의 확률적 기울기, 모(Momentum)의 관성 누적, 아(AdaGrad)의 제곱합, 램(RMSProp)의 제곱평균 감쇠, 애(Adam)의 1·2차 모멘트 결합</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>SGD·Momentum·Adam 핵심 비교</div><table class="cmp-table"><thead><tr><th>비교 기준</th><th>SGD</th><th>Momentum</th><th>Adam</th></tr></thead><tbody><tr class=""><td class="col-key">갱신 방향 결정 방식</td><td class="">현재 표본의 추정 기울기</td><td class="">과거 기울기의 가중 누적</td><td class="">편향 보정된 1차 모멘트</td></tr><tr class="striped"><td class="col-key">학습률 적용 방식</td><td class="">전체 좌표에 공통 학습률 적용</td><td class="">공통 학습률과 관성 계수 활용</td><td class="">2차 모멘트 기반 좌표별 조정</td></tr><tr class=""><td class="col-key">추가 상태 저장량</td><td class="">별도 누적 벡터 미사용</td><td class="">파라미터당 상태값 1개</td><td class="">파라미터당 상태값 2개</td></tr><tr class="striped"><td class="col-key">주요 학습 제약사항</td><td class="">기울기 잡음에 따른 진동</td><td class="">관성에 의한 최적점 초과</td><td class="">모멘트 저장 비용과 초기 학습률 민감성</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>실무 적용 및 운영 리스크</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">동일한 데이터 분할과 연산 예산에서 알고리즘별 학습률을 개별 조정하고 복수의 난수 시드로 검증 성능 평균·분산 및 목표 정확도 도달 시간 비교</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">비볼록 손실함수의 전역 최적해 보장 한계와 학습 재개 시 모멘트·스케줄러 상태 누락에 따른 갱신 폭 급변 위험을 고려한 체크포인트 관리</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>핵심 정리 · SGD의 확률적 기울기 추정 → Momentum의 방향 누적 → Adam의 방향 누적과 좌표별 갱신 폭 조절</span><span class="footer-right">TECH NOTE 017</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>

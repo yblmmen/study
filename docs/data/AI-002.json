@@ -1,0 +1,253 @@
+{
+  "schema_version": "4.2",
+  "topic": "머신러닝 최적화 알고리즘(SGD, Momentum, Adam)",
+  "domain_code": "AI",
+  "domain_name": "인공지능",
+  "category": "AI · 인공지능",
+  "english_title": "Machine Learning Optimization",
+  "subtitle": "머신러닝 최적화 알고리즘(SGD, Momentum, Adam)",
+  "importance": "핵심",
+  "difficulty": "상",
+  "note_id": "017",
+  "sections": [
+    {
+      "title": "I. 머신러닝 최적화 알고리즘 개요",
+      "subtitle": "손실함수 최소화를 위한 반복적 파라미터 갱신",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "머신러닝 모델의 손실함수에 대한 기울기를 계산하고 학습률과 과거 기울기 통계량을 선택적으로 활용하여 모델 파라미터를 반복적으로 갱신하는 수치 최적화 기법",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "고차원·비선형 손실함수의 해석적 최적해 산출 곤란과 대규모 학습 데이터의 연산 비용 증가"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "기울기 진동과 불균일한 갱신 폭 완화를 통한 학습 안정성 향상 및 목표 손실 도달 비용 절감"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "최적화 설계의 기본 전제",
+          "items": [
+            {
+              "label": "기울기 산출 단위",
+              "text": "전체 표본의 Batch, 일부 표본의 Mini-batch, 단일 표본의 SGD 구분 및 추정 분산 고려"
+            },
+            {
+              "label": "성능 평가 기준",
+              "text": "목표 손실 도달 시간, 검증 데이터 성능, 반복당 연산량 및 추가 상태 저장 메모리의 종합 평가"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "II. 최적화 원리 및 핵심 기술요소",
+      "subtitle": "기울기 추정·관성 누적·적응형 학습률의 결합",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "머신러닝 최적화 알고리즘 비교",
+          "panels": [
+            {
+              "title": "기울기 활용 방식과 파라미터 갱신 원리",
+              "kind": "compare",
+              "diagram_type": "optimizer_taxonomy",
+              "nodes": [
+                {
+                  "id": "sgd",
+                  "title": "SGD",
+                  "detail": "현재 표본의 추정 기울기 활용",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "확률적 기울기"
+                },
+                {
+                  "id": "sgd_update",
+                  "title": "공통 학습률 갱신",
+                  "detail": "θₜ = θₜ₋₁ − ηgₜ",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 1,
+                  "lane": 0,
+                  "group": "확률적 기울기"
+                },
+                {
+                  "id": "momentum",
+                  "title": "Momentum",
+                  "detail": "과거 기울기의 가중 누적",
+                  "shape": "box",
+                  "tone": "teal",
+                  "tier": 0,
+                  "lane": 1,
+                  "group": "관성 기반"
+                },
+                {
+                  "id": "momentum_update",
+                  "title": "관성 누적 갱신",
+                  "detail": "θₜ = θₜ₋₁ − ηvₜ",
+                  "shape": "round",
+                  "tone": "teal",
+                  "tier": 1,
+                  "lane": 1,
+                  "group": "관성 기반"
+                },
+                {
+                  "id": "adam",
+                  "title": "Adam",
+                  "detail": "편향 보정된 1·2차 모멘트 결합",
+                  "shape": "box",
+                  "tone": "purple",
+                  "tier": 0,
+                  "lane": 2,
+                  "group": "적응형 학습률"
+                },
+                {
+                  "id": "adam_update",
+                  "title": "좌표별 적응 갱신",
+                  "detail": "θₜ = θₜ₋₁ − ηm̂ₜ/(√v̂ₜ+ε)",
+                  "shape": "round",
+                  "tone": "purple",
+                  "tier": 1,
+                  "lane": 2,
+                  "group": "적응형 학습률"
+                }
+              ],
+              "edges": [],
+              "note": "현재 기울기 활용·관성 누적·좌표별 갱신 폭 조절의 비교",
+              "visual_data": {
+                "equation": "θₜ = θₜ₋₁ − ηdₜ",
+                "equation_caption": "공통 갱신식과 알고리즘별 갱신 방향 dₜ",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "η는 학습률, gₜ는 추정 기울기, β는 관성 계수, m̂ₜ·v̂ₜ는 편향 보정된 1차·비중심 2차 모멘트, ε는 수치 안정화 상수",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 265\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"1\" y=\"1\" width=\"978\" height=\"263\" rx=\"14\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/><g font-family=\"'Noto Sans KR', sans-serif\"><rect x=\"15\" y=\"12\" width=\"950\" height=\"34\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#E2E8F0\"/><text x=\"32\" y=\"34\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#0F172A\">공통 파라미터 갱신식</text><text x=\"490\" y=\"34\" text-anchor=\"middle\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#0F172A\">θₜ = θₜ₋₁ − ηdₜ</text><text x=\"947\" y=\"34\" text-anchor=\"end\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" fill=\"#475569\">η 학습률 · dₜ 갱신 방향</text><rect x=\"15\" y=\"56\" width=\"308\" height=\"196\" rx=\"11\" fill=\"#FFFFFF\" stroke=\"#93C5FD\"/><rect x=\"336\" y=\"56\" width=\"308\" height=\"196\" rx=\"11\" fill=\"#FFFFFF\" stroke=\"#6EE7B7\"/><rect x=\"657\" y=\"56\" width=\"308\" height=\"196\" rx=\"11\" fill=\"#FFFFFF\" stroke=\"#C4B5FD\"/><path d=\"M26 56H312Q323 56 323 67V92H15V67Q15 56 26 56Z\" fill=\"#EFF6FF\"/><path d=\"M347 56H633Q644 56 644 67V92H336V67Q336 56 347 56Z\" fill=\"#ECFDF5\"/><path d=\"M668 56H954Q965 56 965 67V92H657V67Q657 56 668 56Z\" fill=\"#F5F3FF\"/><g font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"169\" y=\"79\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#2563EB\">SGD · 확률적 기울기</text><text x=\"490\" y=\"79\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#0D9488\">Momentum · 관성 누적</text><text x=\"811\" y=\"79\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#7C3AED\">Adam · 적응형 학습률</text></g><g text-anchor=\"middle\" font-size=\"13\" fill=\"#0F172A\"><text x=\"169\" y=\"112\" font-family=\"'Noto Sans KR', sans-serif\">현재 표본의 추정 기울기 활용</text><text x=\"490\" y=\"112\" font-family=\"'Noto Sans KR', sans-serif\">과거 기울기의 가중 누적</text><text x=\"811\" y=\"112\" font-family=\"'Noto Sans KR', sans-serif\">편향 보정된 1·2차 모멘트 결합</text></g><rect x=\"29\" y=\"122\" width=\"280\" height=\"56\" rx=\"7\" fill=\"#EFF6FF\"/><rect x=\"350\" y=\"122\" width=\"280\" height=\"56\" rx=\"7\" fill=\"#ECFDF5\"/><rect x=\"671\" y=\"122\" width=\"280\" height=\"56\" rx=\"7\" fill=\"#F5F3FF\"/><g text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\"><text x=\"169\" y=\"143\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#2563EB\">dₜ = gₜ</text><text x=\"169\" y=\"165\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#0F172A\">θₜ = θₜ₋₁ − ηgₜ</text><text x=\"490\" y=\"143\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#0D9488\">dₜ = vₜ = βvₜ₋₁ + gₜ</text><text x=\"490\" y=\"165\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#0F172A\">θₜ = θₜ₋₁ − ηvₜ</text><text x=\"811\" y=\"143\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#7C3AED\">dₜ = m̂ₜ / (√v̂ₜ + ε)</text><text x=\"811\" y=\"165\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#0F172A\">θₜ = θₜ₋₁ − ηm̂ₜ / (√v̂ₜ + ε)</text></g><g font-size=\"12\" fill=\"#475569\"><text x=\"31\" y=\"198\" font-family=\"'Noto Sans KR', sans-serif\">공통 학습률 적용</text><text x=\"352\" y=\"198\" font-family=\"'Noto Sans KR', sans-serif\">일관된 방향의 이동 가속</text><text x=\"673\" y=\"198\" font-family=\"'Noto Sans KR', sans-serif\">좌표별 갱신 폭 조절</text></g><g font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\"><rect x=\"219\" y=\"183\" width=\"90\" height=\"21\" rx=\"10\" fill=\"#EFF6FF\"/><text x=\"264\" y=\"198\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#2563EB\">추가 상태 0개</text><rect x=\"540\" y=\"183\" width=\"90\" height=\"21\" rx=\"10\" fill=\"#ECFDF5\"/><text x=\"585\" y=\"198\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#0D9488\">추가 상태 1개</text><rect x=\"861\" y=\"183\" width=\"90\" height=\"21\" rx=\"10\" fill=\"#F5F3FF\"/><text x=\"906\" y=\"198\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#7C3AED\">추가 상태 2개</text></g><path d=\"M29 213H309M350 213H630M671 213H951\" stroke=\"#E2E8F0\"/><g fill=\"#D97706\"><circle cx=\"37\" cy=\"232\" r=\"3\"/><circle cx=\"358\" cy=\"232\" r=\"3\"/><circle cx=\"679\" cy=\"232\" r=\"3\"/></g><g font-size=\"12\" fill=\"#475569\"><text x=\"47\" y=\"236\" font-family=\"'Noto Sans KR', sans-serif\">기울기 잡음에 따른 진동 가능성</text><text x=\"368\" y=\"236\" font-family=\"'Noto Sans KR', sans-serif\">과도한 관성에 따른 최적점 초과 위험</text><text x=\"689\" y=\"236\" font-family=\"'Noto Sans KR', sans-serif\">모멘트 저장 비용과 초기 학습률 민감성</text></g></g></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "4대 핵심 최적화 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "SGD",
+              "text": "무작위 표본에서 추정한 기울기 gₜ를 이용한 θₜ＝θₜ₋₁−ηgₜ 갱신으로 반복당 연산량 절감 및 최적점 부근의 확률적 진동 발생 가능성"
+            },
+            {
+              "label": "Momentum",
+              "text": "과거 갱신 방향을 vₜ＝βvₜ₋₁＋gₜ로 누적하고 θₜ＝θₜ₋₁−ηvₜ로 갱신하여 일관된 방향의 이동 가속 및 과도한 관성에 따른 최적점 초과 위험"
+            },
+            {
+              "label": "AdaGrad·RMSProp",
+              "text": "AdaGrad의 좌표별 제곱 기울기 누적에 따른 유효 학습률 감소와 장기 학습 정체를 RMSProp의 제곱 기울기 지수이동평균으로 완화"
+            },
+            {
+              "label": "Adam",
+              "text": "기울기의 1차 모멘트 mₜ와 비중심 2차 모멘트 vₜ의 지수이동평균을 편향 보정한 후 ηm̂ₜ/(√v̂ₜ＋ε)만큼 차감하는 방식으로 좌표별 갱신 폭 조절 및 추가 메모리 소요"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "학습률 스케줄링",
+              "text": "초기 Warm-up으로 급격한 갱신을 억제하고 단계적 감쇠 또는 코사인 감쇠로 후기 진동 완화"
+            },
+            {
+              "label": "수렴 안정성 검증",
+              "text": "학습·검증 손실 추이와 기울기 노름, 파라미터 대비 갱신량 비율을 활용한 발산·정체 탐지"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "III. 암기 두음 및 실무 적용",
+      "subtitle": "최적화 알고리즘별 상태 관리와 적용 특성 비교",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "에 · 모 · 아 · 램 · 애",
+          "note": "에(SGD)의 확률적 기울기, 모(Momentum)의 관성 누적, 아(AdaGrad)의 제곱합, 램(RMSProp)의 제곱평균 감쇠, 애(Adam)의 1·2차 모멘트 결합",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "SGD·Momentum·Adam 핵심 비교",
+          "columns": [
+            {
+              "title": "비교 기준",
+              "weight": 0.9
+            },
+            {
+              "title": "SGD",
+              "weight": 1.2
+            },
+            {
+              "title": "Momentum",
+              "weight": 1.2
+            },
+            {
+              "title": "Adam",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "갱신 방향 결정 방식",
+              "현재 표본의 추정 기울기",
+              "과거 기울기의 가중 누적",
+              "편향 보정된 1차 모멘트"
+            ],
+            [
+              "학습률 적용 방식",
+              "전체 좌표에 공통 학습률 적용",
+              "공통 학습률과 관성 계수 활용",
+              "2차 모멘트 기반 좌표별 조정"
+            ],
+            [
+              "추가 상태 저장량",
+              "별도 누적 벡터 미사용",
+              "파라미터당 상태값 1개",
+              "파라미터당 상태값 2개"
+            ],
+            [
+              "주요 학습 제약사항",
+              "기울기 잡음에 따른 진동",
+              "관성에 의한 최적점 초과",
+              "모멘트 저장 비용과 초기 학습률 민감성"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용 및 운영 리스크",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "동일한 데이터 분할과 연산 예산에서 알고리즘별 학습률을 개별 조정하고 복수의 난수 시드로 검증 성능 평균·분산 및 목표 정확도 도달 시간 비교"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "비볼록 손실함수의 전역 최적해 보장 한계와 학습 재개 시 모멘트·스케줄러 상태 누락에 따른 갱신 폭 급변 위험을 고려한 체크포인트 관리"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "핵심 정리 · SGD의 확률적 기울기 추정 → Momentum의 방향 누적 → Adam의 방향 누적과 좌표별 갱신 폭 조절"
+}
