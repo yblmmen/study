@@ -1,0 +1,253 @@
+{
+  "schema_version": "4.2",
+  "topic": "비지도 군집화(K-means, DBSCAN)와 지도 분류(SVM)",
+  "domain_code": "AI",
+  "domain_name": "인공지능",
+  "category": "AI · 인공지능",
+  "english_title": "Clustering and Classification",
+  "subtitle": "비지도 군집화와 지도 분류의 학습 원리 비교",
+  "importance": "핵심",
+  "difficulty": "중",
+  "note_id": "018",
+  "sections": [
+    {
+      "title": "군집화와 분류의 개요 및 핵심 정의",
+      "subtitle": "레이블 유무에 따른 데이터 구조 탐색과 예측 모델 학습",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "비지도 군집화는 레이블 없이 데이터의 거리·밀도를 기반으로 잠재 집단을 탐색하는 기법이며, 지도 분류는 레이블이 부여된 표본에서 결정경계를 학습하여 신규 데이터의 소속 클래스를 예측하는 기법",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "대규모 비정형 데이터의 레이블 확보 비용 증가와 잠재 패턴 탐색 요구 확대"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "군집 내부의 응집도 및 군집 간 분리도 향상과 미관측 표본에 대한 분류 일반화 성능 확보"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "학습 전제 및 평가 기준",
+          "items": [
+            {
+              "label": "비지도 군집화",
+              "text": "특성 간 척도 차이를 조정하고 거리 척도와 데이터 분포에 적합한 군집 구조 및 평가 지표 선정"
+            },
+            {
+              "label": "지도 분류",
+              "text": "신뢰성 있는 정답 레이블 확보와 학습·검증·시험 데이터 분리를 통한 과적합 및 데이터 누수 방지"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "알고리즘별 작동 원리와 기술요소",
+      "subtitle": "중심점 최적화·밀도 연결·최대 마진 기반 결정경계",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "비지도 군집화와 지도 분류의 학습 원리 비교",
+          "panels": [
+            {
+              "title": "레이블 유무와 데이터 공간 분할 방식",
+              "kind": "flow",
+              "diagram_type": "semantic_stageboard",
+              "nodes": [
+                {
+                  "id": "unsupervised",
+                  "title": "비지도 군집화",
+                  "detail": "레이블 없는 데이터의 잠재 집단 탐색",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "비지도 학습"
+                },
+                {
+                  "id": "supervised",
+                  "title": "지도 분류",
+                  "detail": "정답 레이블 기반 신규 표본 분류",
+                  "shape": "box",
+                  "tone": "purple",
+                  "tier": 0,
+                  "lane": 2,
+                  "group": "지도 학습"
+                },
+                {
+                  "id": "kmeans",
+                  "title": "K-means",
+                  "detail": "최근접 중심점 할당과 평균 반복 갱신",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 1,
+                  "lane": 0,
+                  "group": "비지도 학습"
+                },
+                {
+                  "id": "dbscan",
+                  "title": "DBSCAN",
+                  "detail": "ε·MinPts 기반 밀도 연결과 잡음 구분",
+                  "shape": "round",
+                  "tone": "teal",
+                  "tier": 1,
+                  "lane": 1,
+                  "group": "비지도 학습"
+                },
+                {
+                  "id": "svm",
+                  "title": "SVM",
+                  "detail": "서포트 벡터 기반 최대 마진 초평면",
+                  "shape": "round",
+                  "tone": "purple",
+                  "tier": 1,
+                  "lane": 2,
+                  "group": "지도 학습"
+                },
+                {
+                  "id": "kernel",
+                  "title": "소프트 마진·커널",
+                  "detail": "위반 비용 C 조절과 비선형 경계 구성",
+                  "shape": "box",
+                  "tone": "purple",
+                  "tier": 2,
+                  "lane": 2,
+                  "group": "지도 학습"
+                }
+              ],
+              "edges": [],
+              "note": "중심점 기반 볼록 영역, 밀도 연결 기반 비정형 군집, 최대 마진 기반 결정경계의 비교",
+              "visual_data": {
+                "equation": "wᵀx + b = 0",
+                "equation_caption": "선형 SVM 결정경계와 마진 폭 2/‖w‖",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "핵심 선택 기준은 레이블 유무, 군집 형상과 밀도, 결정경계 복잡도 및 업무 목적별 검증 지표",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 265\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"1\" y=\"1\" width=\"978\" height=\"263\" rx=\"12\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/><rect x=\"10\" y=\"10\" width=\"632\" height=\"245\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"#93C5FD\"/><rect x=\"652\" y=\"10\" width=\"318\" height=\"245\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"#C4B5FD\"/><path d=\"M19 10H633Q642 10 642 19V47H10V19Q10 10 19 10Z\" fill=\"#EFF6FF\"/><path d=\"M661 10H961Q970 10 970 19V47H652V19Q652 10 661 10Z\" fill=\"#F5F3FF\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><text x=\"326\" y=\"34\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#2563EB\">비지도 군집화 · 레이블 없는 잠재 집단 탐색</text><text x=\"811\" y=\"34\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#7C3AED\">지도 분류 · 정답 레이블 기반 예측</text><path d=\"M326 56V244\" stroke=\"#E2E8F0\"/><text x=\"168\" y=\"68\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#2563EB\">K-means · 중심점 갱신</text><text x=\"484\" y=\"68\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#0D9488\">DBSCAN · 밀도 연결</text><text x=\"811\" y=\"68\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#7C3AED\">SVM · 최대 마진 초평면</text><rect x=\"26\" y=\"78\" width=\"284\" height=\"101\" rx=\"6\" fill=\"#F8FAFC\" stroke=\"#E2E8F0\"/><path d=\"M32 79H168V128L139 178H32Q27 178 27 173V84Q27 79 32 79Z\" fill=\"#EFF6FF\"/><path d=\"M168 79H304Q309 79 309 84V173Q309 178 304 178H197L168 128Z\" fill=\"#ECFDF5\"/><path d=\"M168 128L197 178H139Z\" fill=\"#F5F3FF\"/><path d=\"M168 79V128L139 178M168 128L197 178\" fill=\"none\" stroke=\"#64748B\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><g fill=\"#2563EB\"><circle cx=\"73\" cy=\"102\" r=\"4\"/><circle cx=\"96\" cy=\"115\" r=\"4\"/><circle cx=\"111\" cy=\"93\" r=\"4\"/><circle cx=\"123\" cy=\"121\" r=\"4\"/><circle cx=\"80\" cy=\"132\" r=\"4\"/><circle cx=\"132\" cy=\"103\" r=\"4\"/></g><g fill=\"#0D9488\"><circle cx=\"215\" cy=\"101\" r=\"4\"/><circle cx=\"238\" cy=\"91\" r=\"4\"/><circle cx=\"251\" cy=\"114\" r=\"4\"/><circle cx=\"228\" cy=\"130\" r=\"4\"/><circle cx=\"269\" cy=\"104\" r=\"4\"/><circle cx=\"208\" cy=\"119\" r=\"4\"/></g><g fill=\"#7C3AED\"><circle cx=\"163\" cy=\"148\" r=\"3.5\"/><circle cx=\"175\" cy=\"153\" r=\"3.5\"/><circle cx=\"155\" cy=\"169\" r=\"3.5\"/><circle cx=\"182\" cy=\"170\" r=\"3.5\"/></g><path d=\"M96 103L108 115M108 103L96 115M228 103L240 115M240 103L228 115M162 154L174 166M174 154L162 166\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><rect x=\"342\" y=\"78\" width=\"284\" height=\"101\" rx=\"6\" fill=\"#F8FAFC\" stroke=\"#E2E8F0\"/><path d=\"M370 102C383 78 444 82 458 103S449 143 422 144S377 133 370 116Z\" fill=\"#EFF6FF\" stroke=\"#93C5FD\" stroke-dasharray=\"4 3\"/><path d=\"M470 126C492 97 520 102 541 120S573 143 592 126L605 140C581 173 543 170 520 146S491 136 479 150Z\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\" stroke-dasharray=\"4 3\"/><g fill=\"#2563EB\"><circle cx=\"382\" cy=\"108\" r=\"4\"/><circle cx=\"394\" cy=\"98\" r=\"4\"/><circle cx=\"410\" cy=\"105\" r=\"4\"/><circle cx=\"424\" cy=\"96\" r=\"4\"/><circle cx=\"438\" cy=\"108\" r=\"4\"/><circle cx=\"447\" cy=\"119\" r=\"4\"/><circle cx=\"434\" cy=\"132\" r=\"4\"/><circle cx=\"417\" cy=\"127\" r=\"4\"/><circle cx=\"400\" cy=\"128\" r=\"4\"/><circle cx=\"390\" cy=\"118\" r=\"4\"/></g><circle cx=\"410\" cy=\"105\" r=\"20\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"1.3\"/><path d=\"M410 105H430\" stroke=\"#2563EB\" stroke-width=\"1.2\"/><text x=\"420\" y=\"101\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" fill=\"#2563EB\">ε</text><g fill=\"#0D9488\"><circle cx=\"481\" cy=\"134\" r=\"4\"/><circle cx=\"490\" cy=\"122\" r=\"4\"/><circle cx=\"503\" cy=\"118\" r=\"4\"/><circle cx=\"516\" cy=\"123\" r=\"4\"/><circle cx=\"526\" cy=\"132\" r=\"4\"/><circle cx=\"537\" cy=\"142\" r=\"4\"/><circle cx=\"549\" cy=\"149\" r=\"4\"/><circle cx=\"562\" cy=\"153\" r=\"4\"/><circle cx=\"575\" cy=\"151\" r=\"4\"/><circle cx=\"588\" cy=\"141\" r=\"4\"/></g><path d=\"M366 153L374 161M374 153L366 161M564 89L572 97M572 89L564 97\" stroke=\"#DC2626\" stroke-width=\"2\" stroke-linecap=\"round\"/><text x=\"591\" y=\"98\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" fill=\"#DC2626\">잡음</text><rect x=\"669\" y=\"78\" width=\"284\" height=\"101\" rx=\"6\" fill=\"#F8FAFC\" stroke=\"#E2E8F0\"/><path d=\"M814 79H854L808 178H768Z\" fill=\"#F5F3FF\"/><path d=\"M814 79L768 178M854 79L808 178\" stroke=\"#7C3AED\" stroke-width=\"1.3\" stroke-dasharray=\"5 4\"/><path d=\"M834 79L788 178\" stroke=\"#7C3AED\" stroke-width=\"2.4\"/><g fill=\"#2563EB\"><circle cx=\"705\" cy=\"105\" r=\"4.5\"/><circle cx=\"731\" cy=\"124\" r=\"4.5\"/><circle cx=\"752\" cy=\"96\" r=\"4.5\"/><circle cx=\"774\" cy=\"113\" r=\"4.5\"/><circle cx=\"745\" cy=\"152\" r=\"4.5\"/><circle cx=\"789\" cy=\"133\" r=\"4.5\"/><circle cx=\"779\" cy=\"154\" r=\"4.5\"/></g><g fill=\"#0D9488\"><path d=\"M846 89L852 100H840Z\"/><path d=\"M833 118L839 129H827Z\"/><path d=\"M861 135L867 146H855Z\"/><path d=\"M884 103L890 114H878Z\"/><path d=\"M903 142L909 153H897Z\"/><path d=\"M855 155L861 166H849Z\"/><path d=\"M920 117L926 128H914Z\"/></g><g fill=\"none\" stroke=\"#D97706\" stroke-width=\"1.5\"><circle cx=\"789\" cy=\"133\" r=\"8\"/><circle cx=\"779\" cy=\"154\" r=\"8\"/><circle cx=\"846\" cy=\"95\" r=\"8\"/><circle cx=\"833\" cy=\"124\" r=\"8\"/></g><text x=\"720\" y=\"169\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" fill=\"#2563EB\">클래스 A</text><text x=\"911\" y=\"96\" font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" fill=\"#0D9488\">클래스 B</text><g font-size=\"12\" fill=\"#0F172A\"><text x=\"168\" y=\"197\" font-family=\"'Noto Sans KR', sans-serif\">최근접 중심점 할당 · 평균 반복 갱신</text><text x=\"484\" y=\"197\" font-family=\"'Noto Sans KR', sans-serif\">반경 ε 내 MinPts 이상인 핵심점</text><text x=\"811\" y=\"197\" font-family=\"'Noto Sans KR', sans-serif\">결정경계 wᵀx+b=0 · 마진 폭 2/‖w‖</text></g><rect x=\"26\" y=\"208\" width=\"284\" height=\"35\" rx=\"6\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><rect x=\"342\" y=\"208\" width=\"284\" height=\"35\" rx=\"6\" fill=\"#ECFDF5\" stroke=\"#6EE7B7\"/><rect x=\"669\" y=\"208\" width=\"284\" height=\"35\" rx=\"6\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><g font-size=\"12\" font-weight=\"700\"><text x=\"168\" y=\"230\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#2563EB\">군집 수 K · 군집 내 제곱합 최소화</text><text x=\"484\" y=\"230\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#0D9488\">비정형 군집 확장 · 잡음 구분</text><text x=\"811\" y=\"230\" font-family=\"'Noto Sans KR', sans-serif\" fill=\"#7C3AED\">소프트 마진 C · 비선형 경계용 커널</text></g></g></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "K-means 중심점",
+              "text": "최근접 중심점에 표본 할당 후 군집별 평균으로 중심점을 반복 갱신하여 군집 내 제곱합 WCSS 최소화 추구, 초기 중심점에 따른 지역 최적해 수렴 위험"
+            },
+            {
+              "label": "DBSCAN 밀도 연결",
+              "text": "반경 ε 이내에 자기 자신을 포함한 표본 수가 MinPts 이상인 핵심점에서 군집 확장, 밀도 도달이 불가능한 표본의 잡음 처리 및 가변 밀도 군집 구분 한계"
+            },
+            {
+              "label": "SVM 최대 마진",
+              "text": "서포트 벡터에 의해 결정되는 분리 초평면 wᵀx+b=0의 마진 2/‖w‖ 최대화, 클래스 중첩 시 하드 마진 적용 한계"
+            },
+            {
+              "label": "소프트 마진·커널",
+              "text": "슬랙 변수와 비용 계수 C로 마진 위반 허용 수준을 조절하고 커널 내적으로 비선형 결정경계 구성, 과도한 C와 RBF 커널의 큰 γ에 따른 과적합 위험"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "군집 매개변수 선정",
+              "text": "엘보 기법·실루엣 계수 기반 K 선정과 k거리 그래프를 활용한 ε 후보 탐색"
+            },
+            {
+              "label": "분류 성능 최적화",
+              "text": "층화 교차검증 기반 C·γ 조정과 클래스 불균형을 고려한 F1 점수·PR-AUC 평가"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "핵심 비교 및 실무 적용",
+      "subtitle": "데이터 분포와 업무 목적에 따른 알고리즘 선택",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "중 · 밀 · 초 · 커",
+          "note": "중은 K-means의 중심점 갱신, 밀은 DBSCAN의 밀도 연결, 초는 SVM의 최대 마진 초평면, 커는 비선형 분류를 위한 커널 기법",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "K-means·DBSCAN·SVM 비교",
+          "columns": [
+            {
+              "title": "비교 구분",
+              "weight": 0.9
+            },
+            {
+              "title": "K-means",
+              "weight": 1.2
+            },
+            {
+              "title": "DBSCAN",
+              "weight": 1.2
+            },
+            {
+              "title": "SVM",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "학습 목적과 기준",
+              "군집 내 제곱합 최소화",
+              "밀도 연결 기반 군집 탐색",
+              "클래스 간 마진 최대화"
+            ],
+            [
+              "핵심 매개변수 구성",
+              "군집 수 K와 초기 중심점",
+              "이웃 반경 ε와 최소 표본 수 MinPts",
+              "위반 비용 C와 커널별 매개변수"
+            ],
+            [
+              "데이터 공간 분할",
+              "최근접 중심점 기반 볼록 영역 분할",
+              "밀도 연결 기반 비정형 군집 형성",
+              "선형·비선형 결정경계 기반 분류"
+            ],
+            [
+              "주요 제약과 한계",
+              "이상치와 초기 중심점에 대한 민감성",
+              "밀도 편차가 큰 군집의 식별 한계",
+              "커널 SVM의 대규모 학습 비용 증가"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용 및 운영 검증",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "고객 세분화에 K-means, 공간 밀집 지역 탐색에 DBSCAN, 레이블 기반 문서 분류에 SVM 적용 및 업무 지표와 모델 평가 결과의 교차 검증"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "고차원 공간의 거리 구분력 저하와 데이터 분포 변화에 따른 군집 불안정성 및 분류 성능 저하 감시, 특성 재선정과 매개변수 재조정"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "핵심 선택 기준은 레이블 유무 → 군집 형상·밀도 특성 → 결정경계 복잡도 → 업무 목적별 성능 검증"
+}
