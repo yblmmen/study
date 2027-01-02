@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta name="studycard-build" content="sc6-SV-001-1ht6hxd-8573"><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>블록체인 합의 알고리즘(PoW, PoS, PBFT, Raft)</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#0EA5E9,#14B8A6);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #0F172A; color: #FFFFFF; }
+  .b-cat { background: #EFF6FF; color: #0EA5E9; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #7C3AED; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0EA5E9;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #475569;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #0EA5E9;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #0EA5E9;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #0EA5E9; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0EA5E9;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #0EA5E9;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #0EA5E9;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">SV</span><span class="badge b-cat">SV · 서비스</span></div><div class="badge-group"><span class="badge b-imp">중요도: 핵심</span><span class="badge b-diff">난이도: 상</span></div></div><h1 class="hero-title">블록체인 합의 알고리즘(PoW, PoS, PBFT, Raft)</h1><div class="hero-eng">Blockchain Consensus Algorithms</div><div class="hero-sub">블록체인 합의 알고리즘(PoW, PoS, PBFT, Raft)</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">I. 합의 알고리즘 개요 및 핵심 정의</h2><div class="tier-sub">분산 원장의 일관성 확보와 장애 허용</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">분산 네트워크의 참여 노드가 작업량·지분·정족수 기반의 합의 규칙에 따라 거래 순서와 원장 상태를 결정하고 장애 환경에서도 데이터 일관성과 신뢰성을 확보하는 분산 프로토콜</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">중앙 신뢰기관 부재 환경에서 이중 지불 방지 및 분산 노드 간 원장 불일치 해소</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">상충하는 거래의 동시 확정 방지를 위한 안전성과 유효 거래의 지속적 처리를 위한 활성 확보</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>분산 합의의 이론적 제약과 설계 목표</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">FLP 불가능성</div><div class="col-text">완전 비동기 환경에서 단일 노드의 충돌 장애만으로도 결정적 합의 알고리즘의 종료 보장 불가</div></div><div class="col-card col-b"><div class="col-label">설계 목표</div><div class="col-text">부분 동기성 가정 또는 무작위성 도입을 통한 합의 진전 및 거래 확정 지연과 처리량 간 균형 확보</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">II. 합의 원리 및 핵심 기술요소</h2><div class="tier-sub">자원 경쟁 기반 합의와 정족수 기반 합의</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>블록체인 합의 알고리즘 비교</div><div class="diag-canvas"><svg viewBox="0 0 980 265" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="978" height="263" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/><rect x="12" y="11" width="472" height="216" rx="9" fill="#EFF6FF" stroke="#93C5FD"/><rect x="496" y="11" width="472" height="216" rx="9" fill="#F5F3FF" stroke="#C4B5FD"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle"><text x="248" y="32" font-size="14" font-weight="700" fill="#2563EB">자원 기반 합의 · 참여 권한</text><text x="732" y="32" font-size="14" font-weight="700" fill="#7C3AED">정족수 기반 합의 · 장애 허용</text></g><g fill="#FFFFFF" stroke="#93C5FD"><rect x="22" y="43" width="221" height="174" rx="7"/><rect x="253" y="43" width="221" height="174" rx="7"/></g><g fill="#FFFFFF" stroke="#C4B5FD"><rect x="506" y="43" width="221" height="174" rx="7"/><rect x="737" y="43" width="221" height="174" rx="7"/></g><g fill="#2563EB"><path d="M29 43H236Q243 43 243 50V73H22V50Q22 43 29 43Z"/><path d="M260 43H467Q474 43 474 50V73H253V50Q253 43 260 43Z"/></g><g fill="#7C3AED"><path d="M513 43H720Q727 43 727 50V73H506V50Q506 43 513 43Z"/><path d="M744 43H951Q958 43 958 50V73H737V50Q737 43 744 43Z"/></g><g font-family="'Noto Sans KR', sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#FFFFFF"><text x="132.5" y="63">PoW 작업증명</text><text x="363.5" y="63">PoS 지분증명</text><text x="616.5" y="63">PBFT 비잔틴 합의</text><text x="847.5" y="63">Raft 리더 합의</text></g><g fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"><rect x="91" y="84" width="21" height="18" rx="3"/><rect x="122" y="84" width="21" height="18" rx="3"/><rect x="153" y="84" width="21" height="18" rx="3"/><path d="M112 93H122M143 93H153" stroke="#2563EB"/><rect x="333" y="92" width="14" height="11" rx="2"/><rect x="356" y="85" width="14" height="18" rx="2"/><rect x="379" y="79" width="14" height="24" rx="2"/></g><g stroke="#C4B5FD" stroke-width="1.4" fill="none"><path d="M598 83H635V103H598ZM598 83L635 103M635 83L598 103"/><path d="M847.5 84L817 102M847.5 84V102M847.5 84L878 102"/></g><g fill="#7C3AED"><circle cx="598" cy="83" r="4.5"/><circle cx="635" cy="83" r="4.5"/><circle cx="598" cy="103" r="4.5"/><circle cx="847.5" cy="84" r="6"/></g><circle cx="635" cy="103" r="4.5" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/><g fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"><circle cx="817" cy="102" r="4"/><circle cx="847.5" cy="102" r="4"/><circle cx="878" cy="102" r="4"/></g><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle" font-size="12" fill="#0F172A" font-weight="700"><text x="132.5" y="123">누적 작업량 최대 체인</text><text x="363.5" y="123">예치 지분 기반 검증 권한</text><text x="616.5" y="123">사전 준비 · 준비 · 커밋</text><text x="847.5" y="123">리더 선출 · 과반수 로그 복제</text></g><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle" font-size="11.5" fill="#475569"><text x="132.5" y="142">정직한 해시파워 과반 가정</text><text x="363.5" y="142">프로토콜별 정직 지분 임계치</text><text x="616.5" y="142">비잔틴 장애 · n ≥ 3f + 1</text><text x="847.5" y="142">충돌 장애 · n ≥ 2f + 1</text></g><g fill="#ECFDF5" stroke="#6EE7B7"><rect x="32" y="152" width="201" height="26" rx="5"/><rect x="263" y="152" width="201" height="26" rx="5"/><rect x="516" y="152" width="201" height="26" rx="5"/><rect x="747" y="152" width="201" height="26" rx="5"/></g><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle" font-size="12" font-weight="700" fill="#0D9488"><text x="132.5" y="169">확률적 확정</text><text x="363.5" y="169">확률적 또는 경제적 확정</text><text x="616.5" y="169">결정적 확정</text><text x="847.5" y="169">결정적 커밋</text></g><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle" font-size="11.5" fill="#D97706" font-weight="700"><text x="132.5" y="199">채굴 전력 소모 · 포크 위험</text><text x="363.5" y="199">지분 집중 · 검증 권한 편중</text><text x="616.5" y="199">O(n²) 메시지 통신 부담</text><text x="847.5" y="199">리더 부하 집중 · 악의적 장애 한계</text></g><rect x="12" y="234" width="956" height="23" rx="5" fill="#E2E8F0"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle" font-size="11.5" fill="#475569"><text x="490" y="250">n = 전체 노드 수　·　f = 최대 허용 장애 노드 수　｜　PBFT 최소 구성의 커밋 정족수 2f+1　｜　PoS와 BFT의 결합 가능</text></g></svg></div><div class="diag-footnote">핵심 구분은 참여 권한·장애 모델·확정성·성능 제약이며, PoS와 BFT의 결합 설계 가능</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>4대 합의 알고리즘의 작동 원리</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">PoW · 작업증명</span></div><div class="grid-item-body">목표값 미만의 해시를 탐색하고 누적 작업량 최대 체인을 선택하여 확률적 확정성 확보, 채굴 전력 소모 및 일시적 포크 발생 가능성</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">PoS · 지분증명</span></div><div class="grid-item-body">예치 지분을 기준으로 블록 제안자 선정 및 검증 투표 가중치 부여, 프로토콜별 슬래싱 적용과 지분 집중에 따른 검증 권한 편중 위험</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">PBFT · 비잔틴 합의</span></div><div class="grid-item-body">사전 준비→준비→커밋 단계의 메시지 교환과 정족수 검증으로 n≥3f+1 조건에서 비잔틴 장애 f개 허용, 노드 증가에 따른 O(n²) 통신 부담</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">Raft · 리더 합의</span></div><div class="grid-item-body">과반수 투표로 리더를 선출하고 현재 임기의 로그를 과반수에 복제하여 커밋, n≥2f+1 조건에서 충돌 장애 f개 허용 및 악의적 노드 대응 한계</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계·운영 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">신뢰 모델 선택</div><div class="col-text">비허가형 네트워크의 시빌 공격 억제 수단과 허가형 네트워크의 비잔틴·충돌 장애 허용 범위 구분</div></div><div class="col-card col-b"><div class="col-label">성능·확정성 검증</div><div class="col-text">노드 수와 네트워크 지연 변화에 따른 초당 거래 처리량, 확정 지연시간 및 포크 발생률 측정</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">III. 실전 암기 및 비교·적용</h2><div class="tier-sub">확정성·안전성·활성·탈중앙화 관점의 설계 판단</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">확 · 안 · 활 · 탈</div><div class="mem-note">확정성은 거래 번복 가능성, 안전성은 상충 결정 방지, 활성은 합의의 지속적 진전, 탈중앙화는 참여 권한과 검증 자원의 분산 수준</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>합의 알고리즘별 신뢰 조건 및 확정성 비교</div><table class="cmp-table"><thead><tr><th>구분</th><th>합의 기준</th><th>장애·공격 대응 조건</th><th>확정 방식·성능 제약</th></tr></thead><tbody><tr class=""><td class="col-key">PoW 작업증명</td><td class="">누적 작업량 최대 체인</td><td class="">정직한 해시파워 과반 가정</td><td class="">확률적 확정 및 채굴 비용 부담</td></tr><tr class="striped"><td class="col-key">PoS 지분증명</td><td class="">예치 지분 기반 검증 권한</td><td class="">프로토콜별 정직 지분 임계치</td><td class="">체인형 확률적 확정 또는 BFT형 경제적 확정</td></tr><tr class=""><td class="col-key">PBFT 비잔틴 합의</td><td class="">최소 구성에서 2f+1개 커밋 정족수</td><td class="">비잔틴 장애 f≤⌊(n−1)/3⌋</td><td class="">결정적 확정 및 O(n²) 통신 비용</td></tr><tr class="striped"><td class="col-key">Raft 리더 합의</td><td class="">리더 기반 과반수 로그 복제</td><td class="">충돌 장애 f≤⌊(n−1)/2⌋</td><td class="">결정적 커밋 및 리더 부하 집중</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>서비스 아키텍처 적용 및 운영 검증</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">공개형 자산 거래망은 PoW·PoS, 기관 간 상호 불신 환경은 PBFT, 단일 관리 도메인의 신뢰 노드 간 로그 복제는 Raft 적용 검토</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">네트워크 분할과 리더 장애를 주입하여 정족수 상실 시 합의 중단 및 복구 시간 측정, 체인 재구성에 따른 거래 번복 위험과 승인 깊이 검증</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>핵심 구분 · PoW·PoS는 참여 권한의 근거, PBFT·Raft는 장애 모델과 정족수 기반 합의 절차로 구분하며 PoS와 BFT의 결합 설계 가능</span><span class="footer-right">TECH NOTE 020</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>

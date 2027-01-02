@@ -1,0 +1,233 @@
+{
+  "schema_version": "4.2",
+  "topic": "블록체인 합의 알고리즘(PoW, PoS, PBFT, Raft)",
+  "domain_code": "SV",
+  "domain_name": "서비스",
+  "category": "SV · 서비스",
+  "english_title": "Blockchain Consensus Algorithms",
+  "subtitle": "블록체인 합의 알고리즘(PoW, PoS, PBFT, Raft)",
+  "importance": "핵심",
+  "difficulty": "상",
+  "note_id": "020",
+  "sections": [
+    {
+      "title": "I. 합의 알고리즘 개요 및 핵심 정의",
+      "subtitle": "분산 원장의 일관성 확보와 장애 허용",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "분산 네트워크의 참여 노드가 작업량·지분·정족수 기반의 합의 규칙에 따라 거래 순서와 원장 상태를 결정하고 장애 환경에서도 데이터 일관성과 신뢰성을 확보하는 분산 프로토콜",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "중앙 신뢰기관 부재 환경에서 이중 지불 방지 및 분산 노드 간 원장 불일치 해소"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "상충하는 거래의 동시 확정 방지를 위한 안전성과 유효 거래의 지속적 처리를 위한 활성 확보"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "분산 합의의 이론적 제약과 설계 목표",
+          "items": [
+            {
+              "label": "FLP 불가능성",
+              "text": "완전 비동기 환경에서 단일 노드의 충돌 장애만으로도 결정적 합의 알고리즘의 종료 보장 불가"
+            },
+            {
+              "label": "설계 목표",
+              "text": "부분 동기성 가정 또는 무작위성 도입을 통한 합의 진전 및 거래 확정 지연과 처리량 간 균형 확보"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "II. 합의 원리 및 핵심 기술요소",
+      "subtitle": "자원 경쟁 기반 합의와 정족수 기반 합의",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "블록체인 합의 알고리즘 비교",
+          "panels": [
+            {
+              "title": "참여 권한과 장애 허용 모델별 합의 방식",
+              "kind": "flow",
+              "diagram_type": "semantic_stageboard",
+              "nodes": [
+                {
+                  "id": "pow",
+                  "title": "PoW 작업증명",
+                  "detail": "누적 작업량 최대 체인 선택",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "자원 기반 합의"
+                },
+                {
+                  "id": "pos",
+                  "title": "PoS 지분증명",
+                  "detail": "예치 지분 기반 제안·검증 권한",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 0,
+                  "lane": 1,
+                  "group": "자원 기반 합의"
+                },
+                {
+                  "id": "pbft",
+                  "title": "PBFT 비잔틴 합의",
+                  "detail": "비잔틴 장애 허용 조건 n≥3f+1",
+                  "shape": "box",
+                  "tone": "purple",
+                  "tier": 0,
+                  "lane": 2,
+                  "group": "정족수 기반 합의"
+                },
+                {
+                  "id": "raft",
+                  "title": "Raft 리더 합의",
+                  "detail": "충돌 장애 허용 조건 n≥2f+1",
+                  "shape": "box",
+                  "tone": "purple",
+                  "tier": 0,
+                  "lane": 3,
+                  "group": "정족수 기반 합의"
+                }
+              ],
+              "edges": [],
+              "note": "PoW·PoS의 참여 권한 기준과 PBFT·Raft의 장애 허용 및 정족수 기준 비교",
+              "visual_data": {
+                "equation": "PBFT: n ≥ 3f + 1  |  Raft: n ≥ 2f + 1",
+                "equation_caption": "전체 노드 수 n과 최대 허용 장애 노드 수 f의 관계",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "핵심 구분은 참여 권한·장애 모델·확정성·성능 제약이며, PoS와 BFT의 결합 설계 가능",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 265\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"1\" y=\"1\" width=\"978\" height=\"263\" rx=\"12\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/><rect x=\"12\" y=\"11\" width=\"472\" height=\"216\" rx=\"9\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><rect x=\"496\" y=\"11\" width=\"472\" height=\"216\" rx=\"9\" fill=\"#F5F3FF\" stroke=\"#C4B5FD\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><text x=\"248\" y=\"32\" font-size=\"14\" font-weight=\"700\" fill=\"#2563EB\">자원 기반 합의 · 참여 권한</text><text x=\"732\" y=\"32\" font-size=\"14\" font-weight=\"700\" fill=\"#7C3AED\">정족수 기반 합의 · 장애 허용</text></g><g fill=\"#FFFFFF\" stroke=\"#93C5FD\"><rect x=\"22\" y=\"43\" width=\"221\" height=\"174\" rx=\"7\"/><rect x=\"253\" y=\"43\" width=\"221\" height=\"174\" rx=\"7\"/></g><g fill=\"#FFFFFF\" stroke=\"#C4B5FD\"><rect x=\"506\" y=\"43\" width=\"221\" height=\"174\" rx=\"7\"/><rect x=\"737\" y=\"43\" width=\"221\" height=\"174\" rx=\"7\"/></g><g fill=\"#2563EB\"><path d=\"M29 43H236Q243 43 243 50V73H22V50Q22 43 29 43Z\"/><path d=\"M260 43H467Q474 43 474 50V73H253V50Q253 43 260 43Z\"/></g><g fill=\"#7C3AED\"><path d=\"M513 43H720Q727 43 727 50V73H506V50Q506 43 513 43Z\"/><path d=\"M744 43H951Q958 43 958 50V73H737V50Q737 43 744 43Z\"/></g><g font-family=\"'Noto Sans KR', sans-serif\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#FFFFFF\"><text x=\"132.5\" y=\"63\">PoW 작업증명</text><text x=\"363.5\" y=\"63\">PoS 지분증명</text><text x=\"616.5\" y=\"63\">PBFT 비잔틴 합의</text><text x=\"847.5\" y=\"63\">Raft 리더 합의</text></g><g fill=\"#EFF6FF\" stroke=\"#93C5FD\" stroke-width=\"1.5\"><rect x=\"91\" y=\"84\" width=\"21\" height=\"18\" rx=\"3\"/><rect x=\"122\" y=\"84\" width=\"21\" height=\"18\" rx=\"3\"/><rect x=\"153\" y=\"84\" width=\"21\" height=\"18\" rx=\"3\"/><path d=\"M112 93H122M143 93H153\" stroke=\"#2563EB\"/><rect x=\"333\" y=\"92\" width=\"14\" height=\"11\" rx=\"2\"/><rect x=\"356\" y=\"85\" width=\"14\" height=\"18\" rx=\"2\"/><rect x=\"379\" y=\"79\" width=\"14\" height=\"24\" rx=\"2\"/></g><g stroke=\"#C4B5FD\" stroke-width=\"1.4\" fill=\"none\"><path d=\"M598 83H635V103H598ZM598 83L635 103M635 83L598 103\"/><path d=\"M847.5 84L817 102M847.5 84V102M847.5 84L878 102\"/></g><g fill=\"#7C3AED\"><circle cx=\"598\" cy=\"83\" r=\"4.5\"/><circle cx=\"635\" cy=\"83\" r=\"4.5\"/><circle cx=\"598\" cy=\"103\" r=\"4.5\"/><circle cx=\"847.5\" cy=\"84\" r=\"6\"/></g><circle cx=\"635\" cy=\"103\" r=\"4.5\" fill=\"#FFFFFF\" stroke=\"#DC2626\" stroke-width=\"1.5\"/><g fill=\"#F5F3FF\" stroke=\"#7C3AED\" stroke-width=\"1.5\"><circle cx=\"817\" cy=\"102\" r=\"4\"/><circle cx=\"847.5\" cy=\"102\" r=\"4\"/><circle cx=\"878\" cy=\"102\" r=\"4\"/></g><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0F172A\" font-weight=\"700\"><text x=\"132.5\" y=\"123\">누적 작업량 최대 체인</text><text x=\"363.5\" y=\"123\">예치 지분 기반 검증 권한</text><text x=\"616.5\" y=\"123\">사전 준비 · 준비 · 커밋</text><text x=\"847.5\" y=\"123\">리더 선출 · 과반수 로그 복제</text></g><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#475569\"><text x=\"132.5\" y=\"142\">정직한 해시파워 과반 가정</text><text x=\"363.5\" y=\"142\">프로토콜별 정직 지분 임계치</text><text x=\"616.5\" y=\"142\">비잔틴 장애 · n ≥ 3f + 1</text><text x=\"847.5\" y=\"142\">충돌 장애 · n ≥ 2f + 1</text></g><g fill=\"#ECFDF5\" stroke=\"#6EE7B7\"><rect x=\"32\" y=\"152\" width=\"201\" height=\"26\" rx=\"5\"/><rect x=\"263\" y=\"152\" width=\"201\" height=\"26\" rx=\"5\"/><rect x=\"516\" y=\"152\" width=\"201\" height=\"26\" rx=\"5\"/><rect x=\"747\" y=\"152\" width=\"201\" height=\"26\" rx=\"5\"/></g><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0D9488\"><text x=\"132.5\" y=\"169\">확률적 확정</text><text x=\"363.5\" y=\"169\">확률적 또는 경제적 확정</text><text x=\"616.5\" y=\"169\">결정적 확정</text><text x=\"847.5\" y=\"169\">결정적 커밋</text></g><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#D97706\" font-weight=\"700\"><text x=\"132.5\" y=\"199\">채굴 전력 소모 · 포크 위험</text><text x=\"363.5\" y=\"199\">지분 집중 · 검증 권한 편중</text><text x=\"616.5\" y=\"199\">O(n²) 메시지 통신 부담</text><text x=\"847.5\" y=\"199\">리더 부하 집중 · 악의적 장애 한계</text></g><rect x=\"12\" y=\"234\" width=\"956\" height=\"23\" rx=\"5\" fill=\"#E2E8F0\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#475569\"><text x=\"490\" y=\"250\">n = 전체 노드 수　·　f = 최대 허용 장애 노드 수　｜　PBFT 최소 구성의 커밋 정족수 2f+1　｜　PoS와 BFT의 결합 가능</text></g></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "4대 합의 알고리즘의 작동 원리",
+          "style": "plain",
+          "items": [
+            {
+              "label": "PoW · 작업증명",
+              "text": "목표값 미만의 해시를 탐색하고 누적 작업량 최대 체인을 선택하여 확률적 확정성 확보, 채굴 전력 소모 및 일시적 포크 발생 가능성"
+            },
+            {
+              "label": "PoS · 지분증명",
+              "text": "예치 지분을 기준으로 블록 제안자 선정 및 검증 투표 가중치 부여, 프로토콜별 슬래싱 적용과 지분 집중에 따른 검증 권한 편중 위험"
+            },
+            {
+              "label": "PBFT · 비잔틴 합의",
+              "text": "사전 준비→준비→커밋 단계의 메시지 교환과 정족수 검증으로 n≥3f+1 조건에서 비잔틴 장애 f개 허용, 노드 증가에 따른 O(n²) 통신 부담"
+            },
+            {
+              "label": "Raft · 리더 합의",
+              "text": "과반수 투표로 리더를 선출하고 현재 임기의 로그를 과반수에 복제하여 커밋, n≥2f+1 조건에서 충돌 장애 f개 허용 및 악의적 노드 대응 한계"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "신뢰 모델 선택",
+              "text": "비허가형 네트워크의 시빌 공격 억제 수단과 허가형 네트워크의 비잔틴·충돌 장애 허용 범위 구분"
+            },
+            {
+              "label": "성능·확정성 검증",
+              "text": "노드 수와 네트워크 지연 변화에 따른 초당 거래 처리량, 확정 지연시간 및 포크 발생률 측정"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "III. 실전 암기 및 비교·적용",
+      "subtitle": "확정성·안전성·활성·탈중앙화 관점의 설계 판단",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "확 · 안 · 활 · 탈",
+          "note": "확정성은 거래 번복 가능성, 안전성은 상충 결정 방지, 활성은 합의의 지속적 진전, 탈중앙화는 참여 권한과 검증 자원의 분산 수준",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "합의 알고리즘별 신뢰 조건 및 확정성 비교",
+          "columns": [
+            {
+              "title": "구분",
+              "weight": 0.9
+            },
+            {
+              "title": "합의 기준",
+              "weight": 1.2
+            },
+            {
+              "title": "장애·공격 대응 조건",
+              "weight": 1.2
+            },
+            {
+              "title": "확정 방식·성능 제약",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "PoW 작업증명",
+              "누적 작업량 최대 체인",
+              "정직한 해시파워 과반 가정",
+              "확률적 확정 및 채굴 비용 부담"
+            ],
+            [
+              "PoS 지분증명",
+              "예치 지분 기반 검증 권한",
+              "프로토콜별 정직 지분 임계치",
+              "체인형 확률적 확정 또는 BFT형 경제적 확정"
+            ],
+            [
+              "PBFT 비잔틴 합의",
+              "최소 구성에서 2f+1개 커밋 정족수",
+              "비잔틴 장애 f≤⌊(n−1)/3⌋",
+              "결정적 확정 및 O(n²) 통신 비용"
+            ],
+            [
+              "Raft 리더 합의",
+              "리더 기반 과반수 로그 복제",
+              "충돌 장애 f≤⌊(n−1)/2⌋",
+              "결정적 커밋 및 리더 부하 집중"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "서비스 아키텍처 적용 및 운영 검증",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "공개형 자산 거래망은 PoW·PoS, 기관 간 상호 불신 환경은 PBFT, 단일 관리 도메인의 신뢰 노드 간 로그 복제는 Raft 적용 검토"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "네트워크 분할과 리더 장애를 주입하여 정족수 상실 시 합의 중단 및 복구 시간 측정, 체인 재구성에 따른 거래 번복 위험과 승인 깊이 검증"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "핵심 구분 · PoW·PoS는 참여 권한의 근거, PBFT·Raft는 장애 모델과 정족수 기반 합의 절차로 구분하며 PoS와 BFT의 결합 설계 가능"
+}
