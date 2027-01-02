@@ -1,0 +1,317 @@
+{
+  "schema_version": "4.2",
+  "topic": "반응형 웹(Responsive Web Design)",
+  "domain_code": "SV",
+  "domain_name": "서비스",
+  "category": "SV · 서비스",
+  "english_title": "Responsive Web Design",
+  "subtitle": "반응형 웹의 화면 적응 원리와 설계 전략",
+  "importance": "핵심",
+  "difficulty": "중",
+  "note_id": "022",
+  "sections": [
+    {
+      "title": "I. 반응형 웹의 개요 및 정의",
+      "subtitle": "다양한 디바이스 환경에 대응하는 단일 웹 설계",
+      "blocks": [
+        {
+          "type": "definition",
+          "text": "단일 HTML 문서를 기반으로 미디어 쿼리, 유동형 그리드, 유연한 미디어를 활용하여 뷰포트 크기에 따라 콘텐츠 배치를 동적으로 조정하는 웹 설계 기법",
+          "facts": [
+            {
+              "label": "도입 배경",
+              "text": "스마트폰·태블릿 등 단말 해상도 다양화에 따른 기기별 웹사이트 중복 개발 및 유지보수 부담 증가"
+            },
+            {
+              "label": "핵심 목적",
+              "text": "단일 URL 기반 콘텐츠 관리 일원화 및 다양한 화면 환경에서의 가독성·사용 편의성 확보"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "적용 전제 및 설계 목표",
+          "items": [
+            {
+              "label": "적용 전제",
+              "text": "콘텐츠와 표현 계층의 분리 및 CSS 기반 상대 단위 활용을 위한 시맨틱 HTML 문서 구조 설계"
+            },
+            {
+              "label": "설계 목표",
+              "text": "화면 확대·축소와 방향 전환 시 콘텐츠 손실 최소화 및 불필요한 가로 스크롤 발생 억제"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "II. 반응형 웹의 구성 및 핵심 기술",
+      "subtitle": "뷰포트 인식 → 조건 판별 → 레이아웃 재구성",
+      "blocks": [
+        {
+          "type": "diagram",
+          "title": "반응형 웹의 화면 적응 원리와 설계 구조",
+          "panels": [
+            {
+              "title": "뷰포트 기반 CSS 레이아웃 적응 구조",
+              "kind": "architecture",
+              "diagram_type": "layered_stack",
+              "nodes": [
+                {
+                  "id": "html",
+                  "title": "단일 HTML 문서",
+                  "detail": "시맨틱 구조와 공통 콘텐츠",
+                  "shape": "box",
+                  "tone": "gray",
+                  "tier": 0,
+                  "lane": 0,
+                  "group": "문서 계층"
+                },
+                {
+                  "id": "viewport",
+                  "title": "뷰포트",
+                  "detail": "CSS 픽셀 기준 표시 영역",
+                  "shape": "box",
+                  "tone": "blue",
+                  "tier": 0,
+                  "lane": 1,
+                  "group": "표시 환경"
+                },
+                {
+                  "id": "query",
+                  "title": "미디어 쿼리",
+                  "detail": "중단점별 CSS 적용 조건 판별",
+                  "shape": "diamond",
+                  "tone": "purple",
+                  "tier": 1,
+                  "lane": 1,
+                  "group": "스타일 제어"
+                },
+                {
+                  "id": "grid",
+                  "title": "유동형 그리드",
+                  "detail": "상대 너비 조절과 열 재배치",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 2,
+                  "lane": 0,
+                  "group": "레이아웃 계층"
+                },
+                {
+                  "id": "media",
+                  "title": "유연한 미디어",
+                  "detail": "부모 너비 내 이미지 종횡비 유지",
+                  "shape": "round",
+                  "tone": "blue",
+                  "tier": 2,
+                  "lane": 1,
+                  "group": "레이아웃 계층"
+                },
+                {
+                  "id": "result",
+                  "title": "반응형 화면",
+                  "detail": "화면 너비별 콘텐츠 배치 최적화",
+                  "shape": "box",
+                  "tone": "teal",
+                  "tier": 3,
+                  "lane": 0,
+                  "group": "표현 계층"
+                }
+              ],
+              "edges": [
+                {
+                  "from_id": "html",
+                  "to_id": "grid",
+                  "label": "구조",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "gray",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "html",
+                  "to_id": "media",
+                  "label": "미디어",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "gray",
+                  "role": "support_flow"
+                },
+                {
+                  "from_id": "viewport",
+                  "to_id": "query",
+                  "label": "너비",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "query",
+                  "to_id": "grid",
+                  "label": "열 설정",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "purple",
+                  "role": "condition_branch"
+                },
+                {
+                  "from_id": "grid",
+                  "to_id": "media",
+                  "label": "가용폭",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "blue",
+                  "role": "support_flow"
+                },
+                {
+                  "from_id": "grid",
+                  "to_id": "result",
+                  "label": "배치",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "teal",
+                  "role": "main_flow"
+                },
+                {
+                  "from_id": "media",
+                  "to_id": "result",
+                  "label": "크기",
+                  "arrow": "end",
+                  "style": "solid",
+                  "tone": "teal",
+                  "role": "main_flow"
+                }
+              ],
+              "note": "모바일 우선 기본 스타일과 콘텐츠 기반 중단점의 결합",
+              "visual_data": {
+                "equation": "요소 너비(%) = 목표 너비 ÷ 부모 너비 × 100",
+                "equation_caption": "유동형 그리드의 상대 너비 산정",
+                "input_tokens": [],
+                "output_tokens": [],
+                "metrics": []
+              }
+            }
+          ],
+          "footnote": "핵심 설계 원칙 · 유동적 크기 조절과 중단점 기반 구조 전환의 결합 · 화면 확대 및 방향 전환 시 콘텐츠 접근성 검증",
+          "arrangement": "column",
+          "custom_svg": "<svg viewBox=\"0 0 980 285\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrow-gray\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#64748B\"/></marker><marker id=\"arrow-purple\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#7C3AED\"/></marker><marker id=\"arrow-blue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#2563EB\"/></marker><marker id=\"arrow-teal\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7Z\" fill=\"#0D9488\"/></marker></defs><rect x=\"1\" y=\"1\" width=\"978\" height=\"283\" rx=\"13\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\"/><rect x=\"12\" y=\"12\" width=\"956\" height=\"54\" rx=\"8\" fill=\"#F8FAFC\" stroke=\"#E2E8F0\"/><rect x=\"12\" y=\"74\" width=\"956\" height=\"53\" rx=\"8\" fill=\"#F5F3FF\" stroke=\"#E2E8F0\"/><rect x=\"12\" y=\"135\" width=\"956\" height=\"62\" rx=\"8\" fill=\"#EFF6FF\" stroke=\"#E2E8F0\"/><rect x=\"12\" y=\"205\" width=\"956\" height=\"68\" rx=\"8\" fill=\"#ECFDF5\" stroke=\"#E2E8F0\"/><g font-family=\"'Noto Sans KR', sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#475569\"><text x=\"28\" y=\"44\">문서·표시 환경</text><text x=\"28\" y=\"105\" fill=\"#7C3AED\">스타일 제어</text><text x=\"28\" y=\"171\" fill=\"#2563EB\">레이아웃 계층</text><text x=\"28\" y=\"244\" fill=\"#0D9488\">표현 계층</text></g><path d=\"M147 21V57M147 83V118M147 144V188M147 214V264\" stroke=\"#CBD5E1\"/><rect x=\"177\" y=\"19\" width=\"310\" height=\"40\" rx=\"6\" fill=\"#FFFFFF\" stroke=\"#CBD5E1\"/><rect x=\"568\" y=\"19\" width=\"366\" height=\"40\" rx=\"6\" fill=\"#EFF6FF\" stroke=\"#93C5FD\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><text x=\"332\" y=\"35\" font-size=\"14\" font-weight=\"700\" fill=\"#0F172A\">단일 HTML 문서</text><text x=\"332\" y=\"51\" font-size=\"11\" fill=\"#475569\">시맨틱 구조와 공통 콘텐츠</text><text x=\"751\" y=\"35\" font-size=\"14\" font-weight=\"700\" fill=\"#2563EB\">뷰포트</text><text x=\"751\" y=\"51\" font-size=\"11\" fill=\"#475569\">width=device-width, initial-scale=1</text></g><g fill=\"none\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M218 59V145\" stroke=\"#64748B\" marker-end=\"url(#arrow-gray)\"/><path d=\"M445 59V68H950V166H935\" stroke=\"#64748B\" marker-end=\"url(#arrow-gray)\"/><path d=\"M751 59V80\" stroke=\"#7C3AED\" marker-end=\"url(#arrow-purple)\"/><path d=\"M568 101H396V145\" stroke=\"#7C3AED\" marker-end=\"url(#arrow-purple)\"/></g><path d=\"M568 101L605 81H897L934 101L897 121H605Z\" fill=\"#FFFFFF\" stroke=\"#C4B5FD\" stroke-width=\"1.5\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><text x=\"751\" y=\"98\" font-size=\"14\" font-weight=\"700\" fill=\"#7C3AED\">미디어 쿼리</text><text x=\"751\" y=\"113\" font-size=\"11\" fill=\"#475569\">@media · min-width 기반 중단점 판별</text><text x=\"237\" y=\"105\" font-size=\"11\" fill=\"#475569\">구조</text><text x=\"513\" y=\"64\" font-size=\"11\" fill=\"#475569\">미디어</text><text x=\"773\" y=\"78\" font-size=\"11\" fill=\"#7C3AED\">너비</text><text x=\"476\" y=\"95\" font-size=\"11\" fill=\"#7C3AED\">열 설정</text><text x=\"475\" y=\"118\" font-size=\"11\" fill=\"#64748B\">모바일 우선 기본 스타일</text></g><rect x=\"177\" y=\"146\" width=\"310\" height=\"40\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#93C5FD\"/><rect x=\"568\" y=\"146\" width=\"366\" height=\"40\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#93C5FD\"/><path d=\"M487 166H567\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"1.5\" marker-end=\"url(#arrow-blue)\"/><g font-family=\"'Noto Sans KR', sans-serif\" text-anchor=\"middle\"><text x=\"332\" y=\"162\" font-size=\"14\" font-weight=\"700\" fill=\"#2563EB\">유동형 그리드</text><text x=\"332\" y=\"178\" font-size=\"11\" fill=\"#475569\">상대 너비 조절 · 열 재배치</text><text x=\"527\" y=\"160\" font-size=\"11\" fill=\"#2563EB\">가용폭</text><text x=\"751\" y=\"162\" font-size=\"14\" font-weight=\"700\" fill=\"#2563EB\">유연한 미디어</text><text x=\"751\" y=\"178\" font-size=\"11\" fill=\"#475569\">max-width: 100% · height: auto</text></g><g fill=\"none\" stroke=\"#0D9488\" stroke-width=\"1.5\" marker-end=\"url(#arrow-teal)\"><path d=\"M332 186V214\"/><path d=\"M751 186V214\"/></g><g font-family=\"'Noto Sans KR', sans-serif\" font-size=\"11\" fill=\"#0D9488\"><text x=\"341\" y=\"201\">배치</text><text x=\"760\" y=\"201\">크기</text></g><rect x=\"177\" y=\"215\" width=\"757\" height=\"49\" rx=\"7\" fill=\"#FFFFFF\" stroke=\"#6EE7B7\"/><g font-family=\"'Noto Sans KR', sans-serif\"><text x=\"195\" y=\"235\" font-size=\"14\" font-weight=\"700\" fill=\"#0D9488\">반응형 화면</text><text x=\"195\" y=\"252\" font-size=\"11\" fill=\"#475569\">동일 콘텐츠의 화면별 재배치 예시</text></g><g stroke=\"#0D9488\" fill=\"#ECFDF5\"><rect x=\"420\" y=\"220\" width=\"25\" height=\"39\" rx=\"4\"/><rect x=\"565\" y=\"222\" width=\"52\" height=\"35\" rx=\"4\"/><rect x=\"748\" y=\"223\" width=\"82\" height=\"30\" rx=\"3\"/><path d=\"M789 253V258M775 258H803\" fill=\"none\"/></g><g fill=\"#2563EB\"><rect x=\"424\" y=\"224\" width=\"17\" height=\"8\" rx=\"1\"/><rect x=\"570\" y=\"227\" width=\"18\" height=\"11\" rx=\"1\"/><rect x=\"753\" y=\"228\" width=\"22\" height=\"20\" rx=\"1\"/></g><g fill=\"#0D9488\"><rect x=\"424\" y=\"235\" width=\"17\" height=\"8\" rx=\"1\"/><rect x=\"592\" y=\"227\" width=\"20\" height=\"11\" rx=\"1\"/><rect x=\"778\" y=\"228\" width=\"22\" height=\"20\" rx=\"1\"/></g><g fill=\"#93C5FD\"><rect x=\"424\" y=\"246\" width=\"17\" height=\"8\" rx=\"1\"/><rect x=\"570\" y=\"241\" width=\"42\" height=\"11\" rx=\"1\"/><rect x=\"803\" y=\"228\" width=\"22\" height=\"20\" rx=\"1\"/></g><g font-family=\"'Noto Sans KR', sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#0F172A\"><text x=\"455\" y=\"244\">모바일 1열</text><text x=\"628\" y=\"244\">태블릿 2열</text><text x=\"840\" y=\"244\">데스크톱 3열</text></g></svg>"
+        },
+        {
+          "type": "lines",
+          "title": "반응형 웹의 4대 핵심 기술요소",
+          "style": "plain",
+          "items": [
+            {
+              "label": "뷰포트",
+              "text": "meta viewport의 width=device-width 및 initial-scale=1 설정으로 단말의 CSS 픽셀 기준 초기 표시 영역 조정 및 사용자 확대 제한 지양"
+            },
+            {
+              "label": "미디어 쿼리",
+              "text": "CSS @media의 min-width 등 조건으로 뷰포트 너비별 스타일 선택 적용 및 특정 기기 해상도에 종속된 과도한 중단점 설정 지양"
+            },
+            {
+              "label": "유동형 그리드",
+              "text": "목표 요소 너비를 부모 영역 너비로 나눈 비율에 따라 열 너비를 조정하고 최소 콘텐츠 너비 초과 시 열 재배치로 영역 넘침 방지"
+            },
+            {
+              "label": "유연한 미디어",
+              "text": "이미지에 max-width: 100%와 height: auto 적용으로 부모 영역 내 종횡비 유지 및 고해상도 원본 전송 부담 완화를 위한 srcset 활용"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "title": "설계·운영 핵심 고려사항",
+          "items": [
+            {
+              "label": "모바일 우선 설계",
+              "text": "작은 화면의 핵심 콘텐츠와 기본 스타일을 우선 정의하고 화면 확장에 따라 다단 배치와 부가 기능 적용"
+            },
+            {
+              "label": "중단점 선정",
+              "text": "콘텐츠 가독성 저하 및 요소 간 겹침 발생 지점을 기준으로 중단점 선정 및 경계 전후 배치 검증"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "III. 암기 전략 및 웹 구현 방식 비교",
+      "subtitle": "화면 대응 방식별 구현 특성과 실무 검증 기준",
+      "blocks": [
+        {
+          "type": "memory",
+          "label": "암기 두음",
+          "text": "미 · 유 · 중 · 뷰",
+          "note": "미디어 쿼리의 조건별 스타일 적용 · 유동형 그리드와 유연한 미디어의 크기 조절 · 중단점의 배치 전환 · 뷰포트의 표시 영역 설정",
+          "style": "dark"
+        },
+        {
+          "type": "table",
+          "title": "반응형·적응형·별도 모바일 웹 비교",
+          "columns": [
+            {
+              "title": "비교 기준",
+              "weight": 0.9
+            },
+            {
+              "title": "반응형 웹",
+              "weight": 1.2
+            },
+            {
+              "title": "적응형 웹",
+              "weight": 1.2
+            },
+            {
+              "title": "별도 모바일 웹",
+              "weight": 1.2
+            }
+          ],
+          "rows": [
+            [
+              "화면 구성 원리",
+              "상대 단위 기반 연속적 크기 조절",
+              "사전 정의된 복수 레이아웃 선택",
+              "모바일 전용 화면 별도 구성"
+            ],
+            [
+              "화면 전환 기준",
+              "콘텐츠 기반 중단점 조건 판별",
+              "화면 크기 구간별 템플릿 선택",
+              "단말 판별 또는 사용자 선택"
+            ],
+            [
+              "URL 운영 구조",
+              "단일 URL 기반 문서 제공",
+              "동일 URL에서 환경별 구성 가능",
+              "모바일 전용 URL 별도 운영"
+            ],
+            [
+              "유지보수 고려사항",
+              "공통 스타일 변경 영향 검증",
+              "구간별 레이아웃 개별 검증",
+              "사이트 간 콘텐츠 동기화 관리"
+            ]
+          ],
+          "style": "striped"
+        },
+        {
+          "type": "columns",
+          "title": "실무 적용 및 운영 리스크",
+          "items": [
+            {
+              "label": "실무 적용·검증",
+              "text": "브라우저 개발자 도구와 실제 단말을 활용한 중단점 전후 화면 재배치, 세로·가로 방향 전환, 확대 시 콘텐츠 접근성 검증"
+            },
+            {
+              "label": "운영 리스크·한계",
+              "text": "CSS 표시 제어만으로 이미지 전송량 절감에 한계가 있어 srcset·sizes 기반 이미지 선택 및 네트워크 전송량·LCP 측정"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "핵심 논점 · 유동적 크기 조절과 중단점 기반 구조 전환의 결합 및 모바일 우선 설계를 통한 접근성·성능 최적화"
+}

@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta name="studycard-build" content="sc6-SV-003-1ia1c42-10880"><meta charset="UTF-8"><meta name="viewport" content="width=1100"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>반응형 웹(Responsive Web Design)</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px;
+    height: 1550px;
+    background: #F1F5F9;
+    font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1100px;
+    height: 1550px;
+    padding: var(--fit0,20px) 28px var(--fit1,16px) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit2,14px);
+    background: #F4F7FB;
+  }
+  /* Header */
+  .hero {
+    background: #0F172A;
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .hero-stripe {
+    height: 6px;
+    background: linear-gradient(90deg,#0EA5E9,#0284C7);
+  }
+  .hero-inner {
+    padding: var(--fit3,20px) 28px var(--fit4,24px) 28px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge-group { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .b-domain { background: #0EA5E9; color: #FFFFFF; }
+  .b-cat { background: rgba(255,255,255,0.12); color: #E2E8F0; }
+  .b-imp { background: #DC2626; color: #FFFFFF; }
+  .b-diff { background: #0284C7; color: #FFFFFF; }
+  .hero-title {
+    font-size: var(--fit5,33px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-eng {
+    font-size: 14px;
+    font-weight: 600;
+    color: #38BDF8;
+    margin-top: 3px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #CBD5E1;
+    margin-top: 5px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* Tier cards */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit6,14px);
+    flex: 0 0 auto;
+    
+  }
+  .tier-card {
+    background: #FFFFFF;
+    border: 1px solid #DDE5F0;
+    border-radius: 13px;
+    padding: var(--fit7,18px) var(--fit8,22px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--fit9,9px);
+    margin-bottom: var(--fit10,12px);
+    border-bottom: 1.5px solid #E2E8F0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .tier-badge.t-1 { background: #2563EB; }
+  .tier-badge.t-2 { background: #0D9488; }
+  .tier-badge.t-3 { background: #D97706; }
+  .tier-titles { display: flex; flex-direction: column; gap: 1px; }
+  .tier-title {
+    font-size: var(--fit11,18px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .tier-sub {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .tier-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fit12,11px);
+  }
+
+  /* Tier I: Definition */
+  .def-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #0EA5E9;
+    border-radius: 9px;
+    padding: var(--fit13,10px) 14px;
+  }
+  .def-main {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .def-badge {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .def-text {
+    font-size: var(--fit14,14.6px);
+    font-weight: 700;
+    color: #0F172A;
+    line-height: var(--fit15,1.5);
+    word-break: keep-all;
+  }
+  .def-facts {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fact-item {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: var(--fit16,13.5px);
+    line-height: var(--fit17,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .fact-pill {
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 11.2px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Sub headings */
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: var(--fit18,6px);
+  }
+  .sub-bar {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: #0EA5E9;
+    display: inline-block;
+  }
+
+  /* Diagram */
+  .diag-wrap {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: var(--fit19,9px) 12px var(--fit20,8px) 12px;
+  }
+  .diag-canvas {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diag-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--fit21,310px) !important;
+  }
+  .diag-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .diag-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .diag-panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .diag-panel-note {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 4px;
+    text-align: center;
+  }
+  .diag-footnote {
+    margin-top: 6px;
+    padding: 5px 10px;
+    background: #F1F5F9;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Tier II: 2x2 Grid */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .grid-item {
+    border-radius: 9px;
+    padding: var(--fit22,9px) 12px;
+    border: 1px solid #E2E8F0;
+  }
+  .grid-item.c-blue { background: #F0F7FF; border-color: #BFDBFE; }
+  .grid-item.c-teal { background: #ECFDF5; border-color: #A7F3D0; }
+  .grid-item.c-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .grid-item.c-purple { background: #F5F3FF; border-color: #DDD6FE; }
+  .grid-item-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .num-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .c-blue .num-dot { background: #2563EB; }
+  .c-teal .num-dot { background: #059669; }
+  .c-amber .num-dot { background: #D97706; }
+  .c-purple .num-dot { background: #7C3AED; }
+  .grid-item-title {
+    font-size: var(--fit23,13.7px);
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .grid-item-body {
+    font-size: var(--fit24,12.9px);
+    line-height: var(--fit25,1.45);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Columns (2 col) */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .col-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: var(--fit26,9px) 13px;
+  }
+  .col-card.col-a { border-top: 3px solid #0EA5E9; }
+  .col-card.col-b { border-top: 3px solid #0D9488; }
+  .col-label {
+    font-size: var(--fit27,13.4px);
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+  }
+  .col-text {
+    font-size: var(--fit28,12.9px);
+    line-height: var(--fit29,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+
+  /* Lines list */
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .line-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fit30,13.2px);
+    line-height: var(--fit31,1.46);
+    color: #334155;
+    word-break: keep-all;
+  }
+  .line-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0EA5E9;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .line-lbl { color: #0F172A; }
+
+  /* Memory box */
+  .mem-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: var(--fit32,9px) 14px;
+  }
+  .mem-tag {
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mem-body { flex: 1; }
+  .mem-key {
+    font-size: var(--fit33,15.8px);
+    font-weight: 800;
+    color: #92400E;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .mem-note {
+    font-size: var(--fit34,12.8px);
+    line-height: var(--fit35,1.44);
+    color: #451A03;
+    word-break: keep-all;
+  }
+
+  /* Comparison Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+  }
+  .cmp-table thead tr {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .cmp-table th {
+    padding: var(--fit36,9px) 10px;
+    font-size: var(--fit37,13.0px);
+    font-weight: 700;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .cmp-table th:last-child { border-right: none; }
+  .cmp-table td {
+    padding: var(--fit38,8px) 10px;
+    font-size: var(--fit39,12.7px);
+    line-height: 1.38;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    word-break: keep-all;
+    vertical-align: top;
+  }
+  .cmp-table td:last-child { border-right: none; }
+  .cmp-table tr.striped td { background: #F8FAFC; }
+  .cmp-table td.col-key {
+    font-weight: 800;
+    color: #0EA5E9;
+    background: #F8FAFC;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.8px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .footer-right {
+    color: #0EA5E9;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+.page{overflow-wrap:anywhere}.tier-card,.main-content,.footer{flex-shrink:0}.diag-canvas svg{min-width:0} @page{size:1100px 1550px;margin:0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page" id="page"><header hidden></header><header class="hero"><div class="hero-stripe"></div><div class="hero-inner"><div class="hero-top"><div class="badge-group"><span class="badge b-domain">SV</span><span class="badge b-cat">SV · 서비스</span></div><div class="badge-group"><span class="badge b-imp">중요도: 핵심</span><span class="badge b-diff">난이도: 중</span></div></div><h1 class="hero-title">반응형 웹(Responsive Web Design)</h1><div class="hero-eng">Responsive Web Design</div><div class="hero-sub">반응형 웹의 화면 적응 원리와 설계 전략</div></div></header><main class="main-content" id="main-content"><section class="tier-card"><div class="tier-header"><span class="tier-badge t-1">TIER I</span><div class="tier-titles"><h2 class="tier-title">I. 반응형 웹의 개요 및 정의</h2><div class="tier-sub">다양한 디바이스 환경에 대응하는 단일 웹 설계</div></div></div><div class="tier-body"><div class="def-box"><div class="def-main"><span class="def-badge">핵심 정의</span><span class="def-text">단일 HTML 문서를 기반으로 미디어 쿼리, 유동형 그리드, 유연한 미디어를 활용하여 뷰포트 크기에 따라 콘텐츠 배치를 동적으로 조정하는 웹 설계 기법</span></div><div class="def-facts"><div class="fact-item"><span class="fact-pill">도입 배경</span><span class="fact-text">스마트폰·태블릿 등 단말 해상도 다양화에 따른 기기별 웹사이트 중복 개발 및 유지보수 부담 증가</span></div><div class="fact-item"><span class="fact-pill">핵심 목적</span><span class="fact-text">단일 URL 기반 콘텐츠 관리 일원화 및 다양한 화면 환경에서의 가독성·사용 편의성 확보</span></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>적용 전제 및 설계 목표</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">적용 전제</div><div class="col-text">콘텐츠와 표현 계층의 분리 및 CSS 기반 상대 단위 활용을 위한 시맨틱 HTML 문서 구조 설계</div></div><div class="col-card col-b"><div class="col-label">설계 목표</div><div class="col-text">화면 확대·축소와 방향 전환 시 콘텐츠 손실 최소화 및 불필요한 가로 스크롤 발생 억제</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-2">TIER II</span><div class="tier-titles"><h2 class="tier-title">II. 반응형 웹의 구성 및 핵심 기술</h2><div class="tier-sub">뷰포트 인식 → 조건 판별 → 레이아웃 재구성</div></div></div><div class="tier-body"><div class="diag-wrap"><div class="sub-head"><span class="sub-bar"></span>반응형 웹의 화면 적응 원리와 설계 구조</div><div class="diag-canvas"><svg viewBox="0 0 980 285" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow-gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#64748B"/></marker><marker id="arrow-purple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#7C3AED"/></marker><marker id="arrow-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#2563EB"/></marker><marker id="arrow-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#0D9488"/></marker></defs><rect x="1" y="1" width="978" height="283" rx="13" fill="#FFFFFF" stroke="#CBD5E1"/><rect x="12" y="12" width="956" height="54" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/><rect x="12" y="74" width="956" height="53" rx="8" fill="#F5F3FF" stroke="#E2E8F0"/><rect x="12" y="135" width="956" height="62" rx="8" fill="#EFF6FF" stroke="#E2E8F0"/><rect x="12" y="205" width="956" height="68" rx="8" fill="#ECFDF5" stroke="#E2E8F0"/><g font-family="'Noto Sans KR', sans-serif" font-size="13" font-weight="700" fill="#475569"><text x="28" y="44">문서·표시 환경</text><text x="28" y="105" fill="#7C3AED">스타일 제어</text><text x="28" y="171" fill="#2563EB">레이아웃 계층</text><text x="28" y="244" fill="#0D9488">표현 계층</text></g><path d="M147 21V57M147 83V118M147 144V188M147 214V264" stroke="#CBD5E1"/><rect x="177" y="19" width="310" height="40" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/><rect x="568" y="19" width="366" height="40" rx="6" fill="#EFF6FF" stroke="#93C5FD"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle"><text x="332" y="35" font-size="14" font-weight="700" fill="#0F172A">단일 HTML 문서</text><text x="332" y="51" font-size="11" fill="#475569">시맨틱 구조와 공통 콘텐츠</text><text x="751" y="35" font-size="14" font-weight="700" fill="#2563EB">뷰포트</text><text x="751" y="51" font-size="11" fill="#475569">width=device-width, initial-scale=1</text></g><g fill="none" stroke-width="1.5" stroke-linejoin="round"><path d="M218 59V145" stroke="#64748B" marker-end="url(#arrow-gray)"/><path d="M445 59V68H950V166H935" stroke="#64748B" marker-end="url(#arrow-gray)"/><path d="M751 59V80" stroke="#7C3AED" marker-end="url(#arrow-purple)"/><path d="M568 101H396V145" stroke="#7C3AED" marker-end="url(#arrow-purple)"/></g><path d="M568 101L605 81H897L934 101L897 121H605Z" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle"><text x="751" y="98" font-size="14" font-weight="700" fill="#7C3AED">미디어 쿼리</text><text x="751" y="113" font-size="11" fill="#475569">@media · min-width 기반 중단점 판별</text><text x="237" y="105" font-size="11" fill="#475569">구조</text><text x="513" y="64" font-size="11" fill="#475569">미디어</text><text x="773" y="78" font-size="11" fill="#7C3AED">너비</text><text x="476" y="95" font-size="11" fill="#7C3AED">열 설정</text><text x="475" y="118" font-size="11" fill="#64748B">모바일 우선 기본 스타일</text></g><rect x="177" y="146" width="310" height="40" rx="10" fill="#FFFFFF" stroke="#93C5FD"/><rect x="568" y="146" width="366" height="40" rx="10" fill="#FFFFFF" stroke="#93C5FD"/><path d="M487 166H567" fill="none" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arrow-blue)"/><g font-family="'Noto Sans KR', sans-serif" text-anchor="middle"><text x="332" y="162" font-size="14" font-weight="700" fill="#2563EB">유동형 그리드</text><text x="332" y="178" font-size="11" fill="#475569">상대 너비 조절 · 열 재배치</text><text x="527" y="160" font-size="11" fill="#2563EB">가용폭</text><text x="751" y="162" font-size="14" font-weight="700" fill="#2563EB">유연한 미디어</text><text x="751" y="178" font-size="11" fill="#475569">max-width: 100% · height: auto</text></g><g fill="none" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arrow-teal)"><path d="M332 186V214"/><path d="M751 186V214"/></g><g font-family="'Noto Sans KR', sans-serif" font-size="11" fill="#0D9488"><text x="341" y="201">배치</text><text x="760" y="201">크기</text></g><rect x="177" y="215" width="757" height="49" rx="7" fill="#FFFFFF" stroke="#6EE7B7"/><g font-family="'Noto Sans KR', sans-serif"><text x="195" y="235" font-size="14" font-weight="700" fill="#0D9488">반응형 화면</text><text x="195" y="252" font-size="11" fill="#475569">동일 콘텐츠의 화면별 재배치 예시</text></g><g stroke="#0D9488" fill="#ECFDF5"><rect x="420" y="220" width="25" height="39" rx="4"/><rect x="565" y="222" width="52" height="35" rx="4"/><rect x="748" y="223" width="82" height="30" rx="3"/><path d="M789 253V258M775 258H803" fill="none"/></g><g fill="#2563EB"><rect x="424" y="224" width="17" height="8" rx="1"/><rect x="570" y="227" width="18" height="11" rx="1"/><rect x="753" y="228" width="22" height="20" rx="1"/></g><g fill="#0D9488"><rect x="424" y="235" width="17" height="8" rx="1"/><rect x="592" y="227" width="20" height="11" rx="1"/><rect x="778" y="228" width="22" height="20" rx="1"/></g><g fill="#93C5FD"><rect x="424" y="246" width="17" height="8" rx="1"/><rect x="570" y="241" width="42" height="11" rx="1"/><rect x="803" y="228" width="22" height="20" rx="1"/></g><g font-family="'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#0F172A"><text x="455" y="244">모바일 1열</text><text x="628" y="244">태블릿 2열</text><text x="840" y="244">데스크톱 3열</text></g></svg></div><div class="diag-footnote">핵심 설계 원칙 · 유동적 크기 조절과 중단점 기반 구조 전환의 결합 · 화면 확대 및 방향 전환 시 콘텐츠 접근성 검증</div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>반응형 웹의 4대 핵심 기술요소</div><div class="grid-2x2"><div class="grid-item c-blue"><div class="grid-item-head"><span class="num-dot">1</span><span class="grid-item-title">뷰포트</span></div><div class="grid-item-body">meta viewport의 width=device-width 및 initial-scale=1 설정으로 단말의 CSS 픽셀 기준 초기 표시 영역 조정 및 사용자 확대 제한 지양</div></div><div class="grid-item c-teal"><div class="grid-item-head"><span class="num-dot">2</span><span class="grid-item-title">미디어 쿼리</span></div><div class="grid-item-body">CSS @media의 min-width 등 조건으로 뷰포트 너비별 스타일 선택 적용 및 특정 기기 해상도에 종속된 과도한 중단점 설정 지양</div></div><div class="grid-item c-amber"><div class="grid-item-head"><span class="num-dot">3</span><span class="grid-item-title">유동형 그리드</span></div><div class="grid-item-body">목표 요소 너비를 부모 영역 너비로 나눈 비율에 따라 열 너비를 조정하고 최소 콘텐츠 너비 초과 시 열 재배치로 영역 넘침 방지</div></div><div class="grid-item c-purple"><div class="grid-item-head"><span class="num-dot">4</span><span class="grid-item-title">유연한 미디어</span></div><div class="grid-item-body">이미지에 max-width: 100%와 height: auto 적용으로 부모 영역 내 종횡비 유지 및 고해상도 원본 전송 부담 완화를 위한 srcset 활용</div></div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>설계·운영 핵심 고려사항</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">모바일 우선 설계</div><div class="col-text">작은 화면의 핵심 콘텐츠와 기본 스타일을 우선 정의하고 화면 확장에 따라 다단 배치와 부가 기능 적용</div></div><div class="col-card col-b"><div class="col-label">중단점 선정</div><div class="col-text">콘텐츠 가독성 저하 및 요소 간 겹침 발생 지점을 기준으로 중단점 선정 및 경계 전후 배치 검증</div></div></div></div></div></section><section class="tier-card"><div class="tier-header"><span class="tier-badge t-3">TIER III</span><div class="tier-titles"><h2 class="tier-title">III. 암기 전략 및 웹 구현 방식 비교</h2><div class="tier-sub">화면 대응 방식별 구현 특성과 실무 검증 기준</div></div></div><div class="tier-body"><div class="mem-box"><div class="mem-tag">암기 두음</div><div class="mem-body"><div class="mem-key">미 · 유 · 중 · 뷰</div><div class="mem-note">미디어 쿼리의 조건별 스타일 적용 · 유동형 그리드와 유연한 미디어의 크기 조절 · 중단점의 배치 전환 · 뷰포트의 표시 영역 설정</div></div></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>반응형·적응형·별도 모바일 웹 비교</div><table class="cmp-table"><thead><tr><th>비교 기준</th><th>반응형 웹</th><th>적응형 웹</th><th>별도 모바일 웹</th></tr></thead><tbody><tr class=""><td class="col-key">화면 구성 원리</td><td class="">상대 단위 기반 연속적 크기 조절</td><td class="">사전 정의된 복수 레이아웃 선택</td><td class="">모바일 전용 화면 별도 구성</td></tr><tr class="striped"><td class="col-key">화면 전환 기준</td><td class="">콘텐츠 기반 중단점 조건 판별</td><td class="">화면 크기 구간별 템플릿 선택</td><td class="">단말 판별 또는 사용자 선택</td></tr><tr class=""><td class="col-key">URL 운영 구조</td><td class="">단일 URL 기반 문서 제공</td><td class="">동일 URL에서 환경별 구성 가능</td><td class="">모바일 전용 URL 별도 운영</td></tr><tr class="striped"><td class="col-key">유지보수 고려사항</td><td class="">공통 스타일 변경 영향 검증</td><td class="">구간별 레이아웃 개별 검증</td><td class="">사이트 간 콘텐츠 동기화 관리</td></tr></tbody></table></div><div class="block-section"><div class="sub-head"><span class="sub-bar"></span>실무 적용 및 운영 리스크</div><div class="cols-2"><div class="col-card col-a"><div class="col-label">실무 적용·검증</div><div class="col-text">브라우저 개발자 도구와 실제 단말을 활용한 중단점 전후 화면 재배치, 세로·가로 방향 전환, 확대 시 콘텐츠 접근성 검증</div></div><div class="col-card col-b"><div class="col-label">운영 리스크·한계</div><div class="col-text">CSS 표시 제어만으로 이미지 전송량 절감에 한계가 있어 srcset·sizes 기반 이미지 선택 및 네트워크 전송량·LCP 측정</div></div></div></div></div></section></main><footer class="footer" id="footer"><span>핵심 논점 · 유동적 크기 조절과 중단점 기반 구조 전환의 결합 및 모바일 우선 설계를 통한 접근성·성능 최적화</span><span class="footer-right">TECH NOTE 022</span></footer></div><script>(function(){
+ const sizes={"fit0":["20px","18px","16px","14px","13px","12px","10px"],"fit1":["16px","14px","12px","10px","10px","10px","10px"],"fit2":["14px","11px","9px","8px","6px","5px","4px"],"fit3":["20px","16px","14px","12px","10px","8px","6px"],"fit4":["24px","20px","18px","16px","14px","12px","10px"],"fit5":["33px","31px","29px","28px","26px","25px","24px"],"fit6":["14px","11px","9px","8px","6px","5px","4px"],"fit7":["18px","15px","13px","11px","9px","8px","7px"],"fit8":["22px","20px","18px","18px","16px","16px","15px"],"fit9":["9px","8px","7px","6px","6px","5px","4px"],"fit10":["12px","10px","8px","7px","6px","5px","5px"],"fit11":["18px","17.5px","17px","16.5px","16px","15.5px","15px"],"fit12":["11px","9px","7px","6px","5px","4px","4px"],"fit13":["10px","9px","8px","8px","7px","6px","5px"],"fit14":["14.6px","14.0px","13.5px","13.1px","12.6px","12.3px","12.0px"],"fit15":["1.5","1.44","1.4","1.35","1.31","1.28","1.25"],"fit16":["13.5px","12.9px","12.4px","12.0px","11.5px","11.2px","10.9px"],"fit17":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit18":["6px","5px","5px","4px","4px","3px","3px"],"fit19":["9px","8px","7px","7px","6px","6px","6px"],"fit20":["8px","7px","6px","6px","5px","5px","5px"],"fit21":["310px","295px","275px","255px","235px","215px","195px"],"fit22":["9px","8px","7px","7px","6px","6px","6px"],"fit23":["13.7px","13.1px","12.6px","12.2px","11.7px","11.4px","11.1px"],"fit24":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit25":["1.45","1.39","1.35","1.3","1.26","1.23","1.2"],"fit26":["9px","8px","7px","7px","6px","6px","6px"],"fit27":["13.4px","12.8px","12.3px","11.9px","11.4px","11.1px","10.8px"],"fit28":["12.9px","12.3px","11.8px","11.4px","10.9px","10.6px","10.3px"],"fit29":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit30":["13.2px","12.6px","12.1px","11.7px","11.2px","10.9px","10.6px"],"fit31":["1.46","1.4","1.36","1.31","1.27","1.24","1.21"],"fit32":["9px","8px","7px","7px","6px","6px","6px"],"fit33":["15.8px","15.2px","14.7px","14.3px","13.8px","13.5px","13.2px"],"fit34":["12.8px","12.2px","11.7px","11.3px","10.8px","10.5px","10.2px"],"fit35":["1.44","1.38","1.34","1.29","1.25","1.22","1.19"],"fit36":["9px","8px","7px","6px","5px","5px","4px"],"fit37":["13.0px","12.4px","11.9px","11.5px","11.0px","10.7px","10.4px"],"fit38":["8px","7px","6px","5px","4px","4px","3px"],"fit39":["12.7px","12.1px","11.6px","11.2px","10.7px","10.4px","10.1px"]},page=document.querySelector('.page'),main=document.querySelector('main'),foot=document.querySelector('footer');
+ function fit(){
+  let gap=0,over=0,z=1,level=0;
+  function measure(){
+   const y=main.lastElementChild.getBoundingClientRect().bottom;
+   gap=Math.round(foot.getBoundingClientRect().top-y);
+   over=Math.max(0,Math.round(y-(page.getBoundingClientRect().bottom-44)));
+   return over===0&&gap>=8;
+  }
+  main.style.zoom='1';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+  for(let i=0;i<7;i++){
+   level=i;for(const [k,arr] of Object.entries(sizes))document.documentElement.style.setProperty('--'+k,arr[i]);if(measure())break;
+  }
+  for(let i=0;i<3&&!measure();i++){
+   z=Math.max(.82,z*Math.min(.99,(1330-Math.max(over,8-gap)-8)/1330));main.style.zoom=String(z);
+  }
+  const good=measure();page.dataset.fit=good?'ready':'overflow';page.dataset.level=level;page.dataset.zoom=z.toFixed(4);page.dataset.gap=gap;page.dataset.overflow=over;
+  if(!good){document.documentElement.style.overflow='auto';document.body.style.overflow='visible';}
+ }
+ fit();if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script></body></html>
